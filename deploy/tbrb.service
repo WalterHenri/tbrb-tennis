@@ -1,0 +1,20 @@
+[Unit]
+Description=TBRB Tennis (The Best Rooster Brazil) Online 4-Player Web Server
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/tbrb
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3100
+Environment=BASE_PATH=/tbrb
+ExecStart=/usr/bin/node /opt/tbrb/server/index.js
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

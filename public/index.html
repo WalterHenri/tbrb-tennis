@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TBRB TENNIS — The Best Rooster Brazil Online (4 Jogadores)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%230a0c12' stroke='%23f5c518' stroke-width='5'/%3E%3Cpath d='M22 18c6-7 16-7 21 0l-5 4 6 4-7 2c1 8-4 15-12 16l-6-4c6-2 9-7 7-13l-6 1 2-10z' fill='%23f5c518'/%3E%3Cpath d='M26 14c3-5 10-5 13 0l-4 3-9-3z' fill='%23e11d2a'/%3E%3Ccircle cx='44' cy='44' r='10' fill='%23d9f92b' stroke='%2304060a' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./css/theme.css">
+  <link rel="stylesheet" href="./css/lobby.css">
+</head>
+<body>
+  <!-- Inline SVG Icon Sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="sr-only" aria-hidden="true">
+    <symbol id="icon-cog" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3.4"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </symbol>
+    <symbol id="icon-pad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2" y="6" width="20" height="12" rx="5"/>
+      <path d="M6 12h4M8 10v4M15.5 11h.01M18 13h.01"/>
+    </symbol>
+    <symbol id="icon-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </symbol>
+    <symbol id="icon-lobby" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 10.5 12 3l9 7.5"/>
+      <path d="M5 9.5V20h14V9.5"/>
+      <path d="M9.5 20v-6h5v6"/>
+    </symbol>
+    <symbol id="icon-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 4h12v4a6 6 0 0 1-12 0V4z"/>
+      <path d="M6 6H3v2a3 3 0 0 0 3 3M18 6h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8"/>
+    </symbol>
+    <symbol id="icon-ps4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4.5 9.5C3 11 2.2 14.5 2.5 17c.2 1.6 1.5 2.5 2.8 1.6l2.4-1.8c.8-.6 1.5-.8 2.4-.8h3.8c.9 0 1.6.2 2.4.8l2.4 1.8c1.3.9 2.6 0 2.8-1.6.3-2.5-.5-6-2-7.5-.9-.9-2.2-1.5-3.6-1.5H8.1c-1.4 0-2.7.6-3.6 1.5z"/>
+      <path d="M7.5 11.5v2M6.5 12.5h2M16 11.5h.01M17.5 13h.01"/>
+    </symbol>
+    <symbol id="icon-fullscreen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
+    </symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="11" height="11" rx="2"/>
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+    </symbol>
+    <symbol id="icon-tennis" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M5.6 5.6a9 9 0 0 1 0 12.8M18.4 5.6a9 9 0 0 0 0 12.8"/>
+    </symbol>
+    <symbol id="icon-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+      <path d="M3 3v5h5"/>
+      <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+      <path d="M16 16h5v5"/>
+    </symbol>
+  </svg>
+
+  <!-- Main Native 3D WebGL Stage -->
+  <main id="stage" aria-label="Quadra 3D do TBRB Tennis">
+    <div id="game-canvas-wrap"></div>
+  </main>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="hidden" role="status" aria-live="polite">
+    <div class="tennis-spinner" aria-hidden="true"></div>
+    <div id="loading-text" class="loading-pill">Preparando a quadra do racha...</div>
+  </div>
+
+  <!-- Floating In-Game HUD -->
+  <div id="game-hud" class="hidden">
+    <!-- Cinematic Letterbox & Replay Pill (Power Point Slow-Mo Replay only) -->
+    <div id="replay-overlay" class="hidden" aria-hidden="true">
+      <div class="replay-bar replay-bar-top"></div>
+      <div class="replay-bar replay-bar-bottom"></div>
+      <div class="replay-pill"><span class="replay-dot"></span>REPLAY</div>
+    </div>
+
+    <!-- Top 3-Zone Minimalist Broadcast Bar -->
+    <div id="hud-top-bar">
+      <div id="hud-left-stack">
+        <!-- Compact Top-Left Power Gauge (Avatar + Sleek Bar) -->
+        <div id="power-hud" class="hidden" aria-label="Medidor de Poder Especial">
+          <img id="power-hud-portrait" class="power-hud-portrait" src="./assets/sprites/sniper_portrait.png" alt="">
+          <div class="power-hud-meter">
+            <span class="power-hud-bolt" aria-hidden="true">⚡</span>
+            <div class="power-hud-track">
+              <div id="power-hud-fill" class="power-hud-fill"></div>
+              <div class="power-hud-tick" title="50% — Defesa Especial"></div>
+            </div>
+            <span id="power-hud-key" class="power-hud-key hidden">L</span>
+          </div>
+        </div>
+        <div id="players-hud" aria-label="Jogadores humanos ativos"></div>
+      </div>
+
+      <div id="scoreboard-hud" aria-label="Placar da partida">
+        <div class="sb-pill">
+          <div class="sb-team is-team-a">
+            <span id="sb-server-a" class="server-dot is-serving" title="Sacando"></span>
+            <span id="sb-pts-a" class="sb-pts tabular">0</span>
+          </div>
+
+          <div class="sb-scores tabular">
+            <span class="sb-sg-grp">S<span id="sb-sets-a">0</span>-<span id="sb-sets-b">0</span></span>
+            <span class="sb-sep">·</span>
+            <span class="sb-sg-grp">G<span id="sb-games-a">0</span>-<span id="sb-games-b">0</span></span>
+          </div>
+
+          <div class="sb-team is-team-b">
+            <span id="sb-pts-b" class="sb-pts tabular">0</span>
+            <span id="sb-server-b" class="server-dot" title="Sacando"></span>
+          </div>
+        </div>
+        <div id="rally-pill" class="rally-pill hidden" aria-live="polite">
+          <span id="rally-text">🔥 RALLY ×3</span>
+        </div>
+      </div>
+
+      <div id="match-topbar">
+        <div class="hud-badge">
+          <span id="hud-rtc-dot" class="rtc-dot"></span>
+          <span id="hud-room-code" class="tabular">------</span>
+          <span id="hud-latency" class="tabular">--</span>
+        </div>
+        <button id="btn-hud-camera" type="button" class="btn btn-stone btn-icon-sm" title="Alternar perspectiva da câmera (Time A / Time B)" aria-label="Alternar câmera">
+          <svg class="icon"><use href="#icon-camera"/></svg>
+        </button>
+        <button id="btn-hud-lobby" type="button" class="btn btn-gold btn-icon-sm" title="Voltar ao Lobby" aria-label="Voltar ao Lobby">
+          <svg class="icon"><use href="#icon-lobby"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Center-Top Major Umpire Callout Banner -->
+    <div id="callout-banner" class="hidden" aria-live="polite">
+      <div id="callout-main" class="callout-main">GAME!</div>
+      <div id="callout-sub" class="callout-sub hidden"></div>
+    </div>
+
+    <!-- Bottom-Center Serve Timing Gauge -->
+    <div id="serve-gauge" class="hidden" aria-label="Medidor de força do saque">
+      <div class="serve-gauge-head">
+        <span>Saque</span>
+        <span id="serve-gauge-label" class="tabular">Ouro!</span>
+      </div>
+      <div class="serve-gauge-track">
+        <div class="serve-sweet-spot"></div>
+        <div id="serve-gauge-fill" class="serve-gauge-fill"></div>
+        <div id="serve-gauge-needle" class="serve-gauge-needle"></div>
+      </div>
+    </div>
+
+    <!-- Ultra-Slim Hold-to-Power Charge Bar -->
+    <div id="charge-hud" class="hidden" aria-label="Carga do golpe">
+      <div class="charge-hud-track">
+        <div id="charge-hud-fill" class="charge-hud-fill"></div>
+      </div>
+    </div>
+
+    <!-- First-Point Minimalist Serve Hint -->
+    <div id="serve-hint" class="hidden" aria-live="polite">
+      <span><strong>H</strong> / <strong>Espaço</strong> · Sacar</span>
+    </div>
+
+    <!-- Match Over Overlay Card -->
+    <div id="match-over-card" class="hidden" role="dialog" aria-label="Fim de Partida">
+      <div class="match-over-inner">
+        <div class="match-over-banner">
+          <div class="match-over-trophy">
+            <svg class="icon icon-lg"><use href="#icon-trophy"/></svg>
+          </div>
+          <h2 id="match-over-title" class="match-over-title">FIM DE PARTIDA!</h2>
+        </div>
+        <div class="match-over-body">
+          <div id="match-over-winners" class="match-over-winners">Time A venceu!</div>
+          <div id="match-over-score" class="match-over-score tabular">Sets 1 - 0 · Games 2 - 0</div>
+          <div class="match-over-actions">
+            <button id="btn-play-again" type="button" class="btn btn-gold">
+              <svg class="icon"><use href="#icon-tennis"/></svg>
+              <span>Jogar Novamente</span>
+            </button>
+            <button id="btn-matchover-lobby" type="button" class="btn btn-stone">
+              <svg class="icon"><use href="#icon-lobby"/></svg>
+              <span>Voltar ao Lobby</span>
+            </button>
+          </div>
+          <div id="match-over-guest-note" class="match-over-hint hidden">Aguardando o Host iniciar outra partida...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Chat HUD -->
+    <div id="chat-hud">
+      <div id="chat-hud-list" aria-live="polite"></div>
+      <form id="chat-hud-form">
+        <input id="chat-hud-input" type="text" class="field-input" maxlength="200" placeholder="Mensagem... (Enter)">
+        <button type="submit" class="btn btn-gold btn-sm">Enviar</button>
+      </form>
+    </div>
+
+    <!-- Floating Corner Buttons -->
+    <div id="corner">
+      <button id="btn-hud-settings" type="button" class="btn btn-icon" title="Configurações &amp; Galo">
+        <svg class="icon icon-lg"><use href="#icon-cog"/></svg>
+      </button>
+      <button id="btn-hud-controls" type="button" class="btn btn-icon" title="Controles &amp; PS4 DualShock">
+        <svg class="icon icon-lg"><use href="#icon-pad"/></svg>
+      </button>
+      <button id="btn-hud-chat" type="button" class="btn btn-icon" title="Chat na Partida (Tecla T)">
+        <svg class="icon icon-lg"><use href="#icon-chat"/></svg>
+        <span id="hud-chat-unread" class="chat-unread-dot hidden">0</span>
+      </button>
+      <button id="btn-hud-lobbies" type="button" class="btn btn-icon" title="Salas Públicas">
+        <svg class="icon icon-lg"><use href="#icon-trophy"/></svg>
+      </button>
+      <button id="btn-hud-fullscreen" type="button" class="btn btn-icon" title="Tela Cheia">
+        <svg class="icon icon-lg"><use href="#icon-fullscreen"/></svg>
+      </button>
+    </div>
+
+    <!-- Ergonomic Multi-Touch Virtual Controls -->
+    <div id="touch-controls" aria-label="Controles virtuais na tela">
+      <div class="touch-left-zone">
+        <div id="touch-stick-base" class="touch-stick-base">
+          <div id="touch-stick-knob" class="touch-stick-knob"></div>
+        </div>
+      </div>
+
+      <div class="touch-right-zone">
+        <div class="touch-pills-row">
+          <button type="button" class="touch-pill-btn is-drop" data-touch-btn="CDOWN">Drop</button>
+          <button type="button" class="touch-pill-btn is-dive" data-touch-btn="Z">Mergulho</button>
+          <button type="button" class="touch-pill-btn is-start" data-touch-btn="START" title="Pausa">II</button>
+        </div>
+        <div class="touch-diamond">
+          <button type="button" class="touch-btn is-lob" data-touch-btn="CUP">
+            <span class="touch-btn-main">↑</span>
+            <span class="touch-btn-sub">Lob</span>
+          </button>
+          <button id="touch-btn-flat" type="button" class="touch-btn is-flat" data-touch-btn="power_or_flat">
+            <span id="touch-flat-power" class="touch-btn-power tabular">⚡0%</span>
+            <span id="touch-flat-main" class="touch-btn-main">★</span>
+            <span id="touch-flat-sub" class="touch-btn-sub">Smash</span>
+          </button>
+          <button type="button" class="touch-btn is-b" data-touch-btn="B">
+            <span class="touch-btn-main">B</span>
+            <span class="touch-btn-sub">Slice</span>
+          </button>
+          <button type="button" class="touch-btn is-a" data-touch-btn="A">
+            <span class="touch-btn-main">A</span>
+            <span class="touch-btn-sub">Topspin</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Lobby -->
+  <section id="lobby-stage" aria-label="Lobby TBRB Tennis">
+    <header id="lobby-top">
+      <div class="lobby-top-left">
+        <div class="brand-badge">
+          <img class="brand-logo-img" src="./assets/sprites/logo.png" alt="TBRB Tennis Logo">
+          <div class="brand-titles">
+            <span class="brand-title-main">TBRB TENNIS</span>
+            <span class="brand-title-sub">The Best Rooster Brazil · Tennis Edition · Shelby LTDA</span>
+          </div>
+        </div>
+        <label class="switch-wrap" title="Alternar para modo Espectador">
+          <span class="switch">
+            <input id="chk-spectate" type="checkbox">
+            <span class="switch-track"></span>
+          </span>
+          <span>Espectador</span>
+        </label>
+      </div>
+
+      <div class="lobby-top-center">
+        <div class="room-code-pill">
+          <span>Sala</span>
+          <span id="lobby-room-code" class="room-code-value tabular">------</span>
+        </div>
+        <span id="lobby-status-pill" class="status-pill">Conectando...</span>
+        <div class="start-cta-group">
+          <div class="start-cta-buttons">
+            <button id="btn-start-match" type="button" class="btn btn-gold">
+              <span>▶ Iniciar Partida</span>
+            </button>
+            <button id="btn-return-court" type="button" class="btn btn-cyan hidden">
+              <svg class="icon"><use href="#icon-tennis"/></svg>
+              <span>Voltar à Quadra</span>
+            </button>
+            <button id="btn-guest-ready" type="button" class="btn btn-stone hidden">
+              <span>Marcar Pronto</span>
+            </button>
+          </div>
+          <div id="start-ready-hint" class="start-ready-hint hidden" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="lobby-top-right">
+        <button id="btn-open-lobbies" type="button" class="btn btn-stone btn-sm">
+          <svg class="icon"><use href="#icon-trophy"/></svg>
+          <span>Salas Públicas</span>
+        </button>
+        <button id="btn-copy-invite" type="button" class="btn btn-gold btn-sm">
+          <svg class="icon"><use href="#icon-copy"/></svg>
+          <span>Copiar Convite</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="lobby-main">
+      <!-- Left Column: Team A (P1 & P3) vs Team B (P2 & P4) + Room Chat -->
+      <div class="lobby-col">
+        <div class="panel-card">
+          <div class="panel-head">
+            <h2 class="panel-title">
+              <svg class="icon"><use href="#icon-pad"/></svg>
+              <span>Times &amp; Galos (1–4P + CPU)</span>
+            </h2>
+            <button id="btn-edit-profile" type="button" class="btn btn-gold btn-sm">
+              <span>Escolher Galo &amp; Perfil</span>
+            </button>
+          </div>
+          <div id="slots-grid"></div>
+          <div id="spectators-bar" class="spectators-bar hidden"></div>
+        </div>
+
+        <div class="panel-card lobby-chat-card">
+          <div class="panel-head">
+            <h2 class="panel-title">
+              <svg class="icon"><use href="#icon-chat"/></svg>
+              <span>Resenha da Sala</span>
+            </h2>
+          </div>
+          <div id="lobby-chat-list" aria-live="polite">
+            <div class="chat-empty">Combine o mapa e os galos aqui antes do saque!</div>
+          </div>
+          <form id="lobby-chat-form" class="chat-form">
+            <input id="lobby-chat-input" type="text" class="field-input" maxlength="200" placeholder="Escreva na resenha da sala...">
+            <button type="submit" class="btn btn-gold btn-sm">Enviar</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right Column: Court Picker, Match Format, Controls Guide, Room Settings -->
+      <div class="lobby-col">
+        <div class="panel-card">
+          <div class="panel-head">
+            <h2 class="panel-title">
+              <svg class="icon"><use href="#icon-trophy"/></svg>
+              <span>Mapa &amp; Regras do Racha</span>
+            </h2>
+          </div>
+
+          <div class="pills-group-label">Arena TBRB (Física Exclusiva por Piso)</div>
+          <div id="court-grid" class="court-grid"></div>
+
+          <div class="pills-group-label">Modo de Jogo</div>
+          <div id="mode-grid" class="pill-selector">
+            <button type="button" class="pill-option" data-mode="doubles">
+              <span class="pill-option-title">Duplas 4P</span>
+              <span class="pill-option-sub">Time A vs Time B</span>
+            </button>
+            <button type="button" class="pill-option" data-mode="singles">
+              <span class="pill-option-title">Simples 1v1</span>
+              <span class="pill-option-sub">P1 vs P2</span>
+            </button>
+          </div>
+
+          <div class="pills-group-label">Duração da Partida</div>
+          <div id="preset-grid" class="pill-selector">
+            <button type="button" class="pill-option" data-preset="quick">
+              <span class="pill-option-title">1 Game</span>
+              <span class="pill-option-sub">Rápido</span>
+            </button>
+            <button type="button" class="pill-option" data-preset="short">
+              <span class="pill-option-title">3 Games</span>
+              <span class="pill-option-sub">Set Curto</span>
+            </button>
+            <button type="button" class="pill-option" data-preset="standard">
+              <span class="pill-option-title">1 Set</span>
+              <span class="pill-option-sub">6 Games</span>
+            </button>
+            <button type="button" class="pill-option" data-preset="tiebreak">
+              <span class="pill-option-title">Tiebreak</span>
+              <span class="pill-option-sub">7 Pontos</span>
+            </button>
+          </div>
+
+          <div class="pills-group-label">Dificuldade da CPU (Slots Livres)</div>
+          <div id="difficulty-grid" class="pill-selector">
+            <button type="button" class="pill-option" data-difficulty="normal">
+              <span class="pill-option-title">CPU Normal</span>
+              <span class="pill-option-sub">Equilibrada</span>
+            </button>
+            <button type="button" class="pill-option" data-difficulty="hard">
+              <span class="pill-option-title">CPU Difícil</span>
+              <span class="pill-option-sub">Braba</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-card ps4-guide-card">
+          <div class="panel-head">
+            <h2 class="panel-title">
+              <svg class="icon"><use href="#icon-ps4"/></svg>
+              <span>Controles PS4 DualShock 4, Teclado &amp; Touch</span>
+            </h2>
+            <button id="btn-lobby-controls" type="button" class="btn btn-ps4 btn-sm">
+              <span>Configurar</span>
+            </button>
+          </div>
+          <div class="ps4-guide-grid">
+            <div class="ps4-map-item ps4-map-power"><span class="keycap keycap-power">L / R1</span><span><strong>⚡ Especial (100%) / Defesa (50%+)</strong></span></div>
+            <div class="ps4-map-item"><span class="keycap">WASD / Setas</span><span><strong>Mover</strong> · Analóg. Esq</span></div>
+            <div class="ps4-map-item"><span class="ps4-sym ps4-cross">✕</span><span><strong>Topspin</strong> · H / Espaço <em>(segure = mais força)</em></span></div>
+            <div class="ps4-map-item"><span class="ps4-sym ps4-square">□</span><span><strong>Slice</strong> · J <em>(segure = mais curva)</em></span></div>
+            <div class="ps4-map-item"><span class="ps4-sym ps4-circle">○</span><span><strong>Flat / Smash</strong> · K</span></div>
+            <div class="ps4-map-item"><span class="ps4-sym ps4-triangle">△</span><span><strong>Lob / Drop</strong> · U / O · L1</span></div>
+            <div class="ps4-map-item"><span class="keycap">L2 / R2</span><span><strong>Mergulho</strong> · Shift</span></div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-head">
+            <h2 class="panel-title">
+              <svg class="icon"><use href="#icon-cog"/></svg>
+              <span>Sala &amp; Câmera</span>
+            </h2>
+            <label class="switch-wrap">
+              <span class="switch">
+                <input id="chk-room-public" type="checkbox">
+                <span class="switch-track"></span>
+              </span>
+              <span>Sala Pública</span>
+            </label>
+          </div>
+          <div class="host-settings-grid">
+            <label class="setting-field">
+              <span>Nome da Sala (Host)</span>
+              <input id="inp-room-name" type="text" class="field-input" maxlength="32" placeholder="Arena do Host">
+            </label>
+            <div class="setting-field">
+              <span>Controle Local</span>
+              <div id="lobby-pad-summary" class="status-pill">Teclado pronto</div>
+            </div>
+          </div>
+          <label class="switch-wrap" title="Se você jogar no Time B (P2/P4), gira a câmera 3D para você ver seu galo na parte de baixo da tela!">
+            <span class="switch">
+              <input id="chk-lobby-camera-flip" type="checkbox" checked>
+              <span class="switch-track"></span>
+            </span>
+            <span>Câmera do Meu Lado (Recomendado no Time B)</span>
+          </label>
+          <div class="guide-callout">
+            <strong>Pronto pro racha!</strong> Convide amigos pelo link — cada convidado marca <strong>✓ Pronto</strong> e o Host aperta <strong>▶ Iniciar Partida</strong> para todos entrarem juntos na quadra!
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer id="lobby-footer">
+      <div class="footer-left">
+        <button id="btn-footer-controls" type="button" class="btn btn-sm">
+          <svg class="icon"><use href="#icon-pad"/></svg>
+          <span>Controles &amp; PS4</span>
+        </button>
+        <button id="btn-footer-settings" type="button" class="btn btn-sm">
+          <svg class="icon"><use href="#icon-cog"/></svg>
+          <span>Configurações</span>
+        </button>
+        <button id="btn-footer-lobbies" type="button" class="btn btn-sm">
+          <svg class="icon"><use href="#icon-trophy"/></svg>
+          <span>Diretório de Salas</span>
+        </button>
+        <button id="btn-credits" type="button" class="btn btn-gold btn-sm">
+          <span>🏆 Créditos · Shelby LTDA</span>
+        </button>
+      </div>
+      <div class="footer-right">
+        <span class="tbrb-credits-pill">
+          <strong>Shelby LTDA</strong> · A game from the wild Sergipe · @tbrb.c · PL Nº 1037/2020
+        </span>
+        <button id="btn-new-room" type="button" class="btn btn-cyan btn-sm">
+          <span>Nova Sala Privada</span>
+        </button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- Toast Container -->
+  <div id="pad-toast" aria-live="polite"></div>
+
+  <!-- Dialog: Controls & PS4 DualShock 4 -->
+  <dialog id="dialog-controls" class="mt-dialog dialog-wide">
+    <div class="dialog-head">
+      <h3 class="dialog-title">
+        <svg class="icon icon-lg"><use href="#icon-ps4"/></svg>
+        <span>Controles, Teclado &amp; PS4 DualShock 4</span>
+      </h3>
+      <button type="button" class="btn btn-sm" data-close-dialog="dialog-controls">Fechar ×</button>
+    </div>
+    <div class="dialog-body">
+      <div class="guide-callout">
+        <strong>Teclado (H J K L) &amp; PS4 DualShock 4:</strong>
+        <strong>WASD / Setas</strong> Mover ·
+        <strong>H / Espaço / ✕</strong> Topspin <em>(segure = mais força)</em> ·
+        <strong>J / □</strong> Slice <em>(segure = mais curva)</em> ·
+        <strong>K / ○</strong> Flat / Smash ·
+        <strong>L / R1</strong> ⚡ Especial (100%) / Defesa (50%+) ·
+        <strong>U / O / △ / L1</strong> Lob / Drop ·
+        <strong>Shift / L2 / R2</strong> Mergulho.
+      </div>
+
+      <div id="pad-status-banner" class="pad-banner">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="pad-status-pill" class="pad-status-pill">Nenhum controle conectado</span>
+            <strong id="pad-device-name">Conecte um DualShock 4 via USB/Bluetooth e aperte qualquer botão</strong>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <label for="sel-pad-preset" style="font-size:0.82rem;">Preset:</label>
+          <select id="sel-pad-preset" class="field-select" style="width:auto;">
+            <option value="mt64-pro">TBRB Pro (PS4 DualShock)</option>
+            <option value="n64-classic">Arcade Clássico</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="dialog-section">
+        <h4 class="dialog-section-title">Diagnóstico ao Vivo do Analógico &amp; Botões</h4>
+        <div class="pad-diag-grid">
+          <div id="pad-live-stick" class="stick-radar" title="Analógico Esquerdo ao vivo">
+            <div id="pad-deadzone-ring" class="stick-deadzone-ring"></div>
+            <div id="pad-stick-dot" class="stick-dot"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:0.8rem;color:var(--muted);">Botões pressionados agora:</div>
+            <div id="pad-live-buttons" class="pad-live-buttons">
+              <span class="keycap">Aguardando entrada...</span>
+            </div>
+            <div id="pad-live-coords" class="tabular" style="font-size:0.78rem;color:var(--muted);">X: 0 · Y: 0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dialog-section">
+        <div class="controls-sliders">
+          <label class="slider-field">
+            <div class="slider-field-head">
+              <span>Sensibilidade do Analógico</span>
+              <span id="lbl-sensitivity" class="tabular">100%</span>
+            </div>
+            <input id="rng-sensitivity" class="range-slider" type="range" min="50" max="200" step="5" value="100">
+          </label>
+          <label class="slider-field">
+            <div class="slider-field-head">
+              <span>Zona Morta (Deadzone)</span>
+              <span id="lbl-deadzone" class="tabular">0.12</span>
+            </div>
+            <input id="rng-deadzone" class="range-slider" type="range" min="0.05" max="0.35" step="0.01" value="0.12">
+          </label>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-top:4px;">
+          <label class="switch-wrap">
+            <span class="switch">
+              <input id="chk-rumble" type="checkbox" checked>
+              <span class="switch-track"></span>
+            </span>
+            <span>Vibração (Rumble DualShock 4)</span>
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="btn-test-rumble" type="button" class="btn btn-ps4 btn-sm">Testar Vibração PS4</button>
+            <button id="btn-reset-controls" type="button" class="btn btn-stone btn-sm">Restaurar Padrão</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dialog-section">
+        <h4 class="dialog-section-title">Remapeamento Completo (Teclado &amp; Controle)</h4>
+        <div style="overflow-x:auto;">
+          <table class="remap-table">
+            <thead>
+              <tr>
+                <th>Ação</th>
+                <th>Teclado</th>
+                <th>Controle PS4 / Gamepad</th>
+              </tr>
+            </thead>
+            <tbody id="remap-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Dialog: Settings & Profile -->
+  <dialog id="dialog-settings" class="mt-dialog dialog-wide">
+    <div class="dialog-head">
+      <h3 class="dialog-title">
+        <svg class="icon icon-lg"><use href="#icon-cog"/></svg>
+        <span>Seu Galo, Perfil, Áudio &amp; Tela</span>
+      </h3>
+      <button type="button" class="btn btn-sm" data-close-dialog="dialog-settings">Fechar ×</button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-section">
+        <h4 class="dialog-section-title">Seu Perfil na Quadra</h4>
+        <label class="setting-field">
+          <span>Apelido (máx. 18 caracteres)</span>
+          <input id="inp-player-name" type="text" class="field-input" maxlength="18" placeholder="Seu nome">
+        </label>
+        <div>
+          <div style="font-size:0.8rem;margin-bottom:8px;color:var(--muted);">Escolha seu Galo TBRB (5 lutadores com Poder Especial único):</div>
+          <div id="char-picker-grid" class="char-grid"></div>
+        </div>
+      </div>
+
+      <div class="dialog-section">
+        <h4 class="dialog-section-title">Áudio, Touch &amp; Câmera</h4>
+        <label class="slider-field">
+          <div class="slider-field-head">
+            <span>Volume da Quadra (WebAudio)</span>
+            <span id="lbl-volume" class="tabular">80%</span>
+          </div>
+          <input id="rng-volume" class="range-slider" type="range" min="0" max="100" step="2" value="80">
+        </label>
+        <label class="switch-wrap">
+          <span class="switch">
+            <input id="chk-touch-controls" type="checkbox">
+            <span class="switch-track"></span>
+          </span>
+          <span>Forçar Controles Touch na Tela (útil para testar no PC)</span>
+        </label>
+        <label class="switch-wrap">
+          <span class="switch">
+            <input id="chk-camera-flip" type="checkbox" checked>
+            <span class="switch-track"></span>
+          </span>
+          <span>Câmera do Meu Lado (gira automaticamente quando jogo no Time B)</span>
+        </label>
+        <div>
+          <button id="btn-settings-fullscreen" type="button" class="btn btn-stone btn-sm">
+            <svg class="icon"><use href="#icon-fullscreen"/></svg>
+            <span>Alternar Tela Cheia</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="host-actions-section" class="dialog-section">
+        <h4 class="dialog-section-title">Ações Rápidas do Host</h4>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button id="btn-host-reset" type="button" class="btn btn-gold btn-sm">Reiniciar Partida</button>
+          <button id="btn-host-end" type="button" class="btn btn-danger btn-sm">Encerrar e Voltar ao Lobby</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Dialog: Public Lobbies Directory -->
+  <dialog id="dialog-lobbies" class="mt-dialog dialog-wide">
+    <div class="dialog-head">
+      <h3 class="dialog-title">
+        <svg class="icon icon-lg"><use href="#icon-trophy"/></svg>
+        <span>Salas Públicas &amp; Entrar por Código</span>
+      </h3>
+      <button type="button" class="btn btn-sm" data-close-dialog="dialog-lobbies">Fechar ×</button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-section">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <form id="join-code-form" style="display:flex;gap:8px;align-items:center;flex:1;min-width:220px;">
+            <input id="inp-join-code" type="text" class="field-input tabular" maxlength="8" placeholder="Código (ex: TBRB7X)" style="text-transform:uppercase;max-width:200px;">
+            <button type="submit" class="btn btn-gold btn-sm">Entrar</button>
+          </form>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="btn-refresh-lobbies" type="button" class="btn btn-stone btn-sm">Atualizar</button>
+            <button id="btn-lobbies-new-room" type="button" class="btn btn-gold btn-sm">Criar Sala Privada</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dialog-section">
+        <h4 class="dialog-section-title">Quadras Abertas Agora</h4>
+        <div class="lobbies-table-wrap">
+          <table class="lobbies-table">
+            <thead>
+              <tr>
+                <th>Sala</th>
+                <th>Host</th>
+                <th>Modo</th>
+                <th>Status</th>
+                <th>Jogadores</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="lobbies-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Dialog: TBRB Credits (Shelby LTDA) -->
+  <dialog id="modal-credits" class="mt-dialog">
+    <div class="dialog-head">
+      <h3 class="dialog-title">
+        <svg class="icon icon-lg"><use href="#icon-trophy"/></svg>
+        <span>Créditos · TBRB Tennis</span>
+      </h3>
+      <button type="button" class="btn btn-sm" data-close-dialog="modal-credits">Fechar ×</button>
+    </div>
+    <div class="dialog-body">
+      <div class="credits-hero">
+        <img class="credits-logo" src="./assets/sprites/logo.png" alt="The Best Rooster Brazil">
+        <div class="credits-studio">Shelby LTDA Presents</div>
+        <div class="credits-sub">"A game from the wild Sergipe"</div>
+      </div>
+
+      <div class="credits-list">
+        <div class="credits-person">
+          <span class="credits-role">Producer</span>
+          <span class="credits-name">Kauã Brocador da Mota</span>
+        </div>
+        <div class="credits-person">
+          <span class="credits-role">Executive Producer</span>
+          <span class="credits-name">Walter Henrique Doideira</span>
+        </div>
+      </div>
+
+      <a class="credits-insta" href="https://www.instagram.com/tbrb.c/" target="_blank" rel="noopener noreferrer">
+        <span>📸 Instagram Oficial: @tbrb.c</span>
+      </a>
+
+      <div class="credits-pl-box">
+        <div class="credits-pl-title">ATENÇÃO — PL Nº 1037/2020</div>
+        <p style="margin:0;">
+          Durante o desenvolvimento da The Best Rooster Brasil nenhum galo sofreu nenhum tipo de dano físico, mental ou maus tratos. A TBRB defende os direitos dos animais. Diga NÃO aos maus tratos aos animais · Diga SIM à PL Nº 1037/2020.
+        </p>
+      </div>
+
+      <div class="dialog-section">
+        <h4 class="dialog-section-title">Atalhos na Partida</h4>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:0.84rem;">
+          <span><span class="keycap">T</span> Abrir chat flutuante</span>
+          <span><span class="keycap">Esc</span> Fechar chat ou janela</span>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Classic browser globals loaded in exact required order -->
+  <script src="./vendor/three.min.js"></script>
+  <script src="./js/input-codec.js"></script>
+  <script src="./js/gamepad.js"></script>
+  <script src="./js/game/data.js"></script>
+  <script src="./js/game/audio.js"></script>
+  <script src="./js/game/engine.js"></script>
+  <script src="./js/game/renderer.js"></script>
+  <script src="./js/netplay.js"></script>
+  <script src="./js/ui.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
