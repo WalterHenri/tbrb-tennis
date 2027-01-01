@@ -316,7 +316,7 @@ def main():
             )
             run_remote(
                 ssh,
-                f'cd /opt/tbrb && PATH="{posixpath.dirname(node_bin)}:$PATH" '
+                f'cd /opt/tbrb && export PATH="{posixpath.dirname(node_bin)}:$PATH" && '
                 f'if [ -f package-lock.json ]; then {npm_bin} ci --omit=dev --no-audit --no-fund; '
                 f'else {npm_bin} install --omit=dev --no-audit --no-fund; fi',
             )
