@@ -120,7 +120,7 @@ function checkCrossLayerSyncAndAssets(errors) {
 
   // Verify every referenced asset exists under public/
   const requiredAssets = [];
-  const spriteKeys = ['front', 'back', 'swing', 'portrait'];
+  const spriteKeys = ['front', 'back', 'swing', 'run1', 'run2', 'dive', 'portrait'];
 
   for (const [charId, charObj] of dataCharEntries) {
     const sprites = charObj && charObj.sprites;

@@ -962,18 +962,112 @@
   }
 }
 
-@media (max-height: 500px) {
+@media (max-height: 540px) {
   #lobby-top {
-    position: static;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    padding: 8px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: max(5px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left));
+  }
+
+  .lobby-top-left {
+    flex-wrap: nowrap;
+    gap: 6px;
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .brand-badge {
+    padding: 3px 6px;
+    gap: 6px;
+  }
+
+  .brand-logo-img {
+    height: 24px;
+  }
+
+  .brand-titles {
+    display: none;
+  }
+
+  .lobby-top-left .switch-wrap span:last-child {
+    display: none;
+  }
+
+  .lobby-top-center {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .room-code-pill {
+    padding: 4px 9px;
+    font-size: 0.72rem;
+    flex-shrink: 0;
+  }
+
+  .room-code-value {
+    font-size: 0.86rem;
+  }
+
+  #lobby-status-pill,
+  .start-ready-hint {
+    display: none;
+  }
+
+  .start-cta-group {
+    width: auto;
+    flex-shrink: 0;
+  }
+
+  .start-cta-buttons .btn {
+    padding: 7px 14px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  .lobby-top-right {
+    flex-wrap: nowrap;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .lobby-top-right .btn {
+    padding: 6px 9px;
+    font-size: 0.72rem;
+  }
+
+  .lobby-top-right .btn span {
+    display: none;
+  }
+
+  #lobby-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px max(12px, env(safe-area-inset-right)) 14px max(12px, env(safe-area-inset-left));
   }
 
   .court-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   #slots-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
+  }
+
+  .lobby-chat-card {
+    min-height: 120px;
+  }
+
+  #lobby-chat-list {
+    max-height: 110px;
   }
 }

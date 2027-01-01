@@ -29,8 +29,8 @@
     ACTION_BITS[ACTION_LIST[i].id] = ACTION_LIST[i].bit || 0;
   }
 
-  var STORAGE_KEYS_KEY = 'tbrb-keys-v2';
-  var STORAGE_PADS_KEY = 'tbrb-pads-v1';
+  var STORAGE_KEYS_KEY = 'tbrb-keys-v3';
+  var STORAGE_PADS_KEY = 'tbrb-pads-v2';
 
   var PS4_REGEX = /054c|dualshock|wireless controller|ps4|09cc|05c4|0ba0/i;
   var DUALSENSE_REGEX = /0ce6|dualsense|ps5/i;
@@ -52,65 +52,64 @@
     A: ['KeyH', 'Space', 'KeyZ'],
     B: ['KeyJ', 'KeyX'],
     FLAT_SMASH: ['KeyK', 'KeyC'],
+    CUP: ['KeyU', 'KeyI'],
     START: ['Enter'],
-    Z: ['ShiftLeft', 'ShiftRight'],
-    R: ['KeyL', 'KeyE'],
-    L: ['KeyP'],
-    CUP: ['KeyU', 'KeyI', 'Numpad8'],
-    CDOWN: ['KeyO', 'KeyQ', 'Numpad2'],
-    CLEFT: ['Numpad4'],
-    CRIGHT: ['Numpad6'],
-    DUP: ['Digit1'],
-    DDOWN: ['Digit2'],
-    DLEFT: ['Digit3'],
-    DRIGHT: ['Digit4'],
+    Z: [],
+    R: [],
+    L: [],
+    CDOWN: [],
+    CLEFT: [],
+    CRIGHT: [],
+    DUP: [],
+    DDOWN: [],
+    DLEFT: [],
+    DRIGHT: [],
   };
 
   // Virtual axis button encoding: 100 + 2*axis (negative), 101 + 2*axis (positive)
-  // Axis 2 (Right Stick X): 104 = Left, 105 = Right
-  // Axis 3 (Right Stick Y): 106 = Up, 107 = Down
+  // 4-Button Mario Tennis Fever layout: ✕ Topspin, □ Slice/Drop, ○ Smash/Especial, △ Lob/Drop + L-Stick/D-Pad move
   var PRESET_MT64_PRO = {
-    STICK_UP: [],
-    STICK_DOWN: [],
-    STICK_LEFT: [],
-    STICK_RIGHT: [],
+    STICK_UP: [12],
+    STICK_DOWN: [13],
+    STICK_LEFT: [14],
+    STICK_RIGHT: [15],
     A: [0],
     B: [2],
     FLAT_SMASH: [1],
+    CUP: [3],
     START: [9],
-    Z: [6, 7],
-    R: [5],
-    L: [4],
-    CUP: [3, 106],
-    CDOWN: [107],
-    CLEFT: [104],
-    CRIGHT: [105],
-    DUP: [12],
-    DDOWN: [13],
-    DLEFT: [14],
-    DRIGHT: [15],
+    Z: [],
+    R: [],
+    L: [],
+    CDOWN: [],
+    CLEFT: [],
+    CRIGHT: [],
+    DUP: [],
+    DDOWN: [],
+    DLEFT: [],
+    DRIGHT: [],
   };
 
   var PRESET_N64_CLASSIC = {
-    STICK_UP: [],
-    STICK_DOWN: [],
-    STICK_LEFT: [],
-    STICK_RIGHT: [],
+    STICK_UP: [12],
+    STICK_DOWN: [13],
+    STICK_LEFT: [14],
+    STICK_RIGHT: [15],
     A: [0],
     B: [2],
-    FLAT_SMASH: [],
+    FLAT_SMASH: [1],
+    CUP: [3],
     START: [9],
-    Z: [6, 7],
-    R: [5],
-    L: [4],
-    CUP: [3, 106],
-    CDOWN: [1, 107],
-    CLEFT: [104],
-    CRIGHT: [105],
-    DUP: [12],
-    DDOWN: [13],
-    DLEFT: [14],
-    DRIGHT: [15],
+    Z: [],
+    R: [],
+    L: [],
+    CDOWN: [],
+    CLEFT: [],
+    CRIGHT: [],
+    DUP: [],
+    DDOWN: [],
+    DLEFT: [],
+    DRIGHT: [],
   };
 
   var PRESETS = {

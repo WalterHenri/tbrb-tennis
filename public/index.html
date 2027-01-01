@@ -84,9 +84,8 @@
             <span class="power-hud-bolt" aria-hidden="true">⚡</span>
             <div class="power-hud-track">
               <div id="power-hud-fill" class="power-hud-fill"></div>
-              <div class="power-hud-tick" title="50% — Defesa Especial"></div>
             </div>
-            <span id="power-hud-key" class="power-hud-key hidden">L</span>
+            <span id="power-hud-key" class="power-hud-key hidden">K</span>
           </div>
         </div>
         <div id="players-hud" aria-label="Jogadores humanos ativos"></div>
@@ -188,8 +187,12 @@
       </div>
     </div>
 
-    <!-- Floating Chat HUD -->
+    <!-- Floating Chat HUD (hidden unless explicitly opened via Chat button or key T) -->
     <div id="chat-hud">
+      <div class="chat-hud-head">
+        <span>💬 Chat da Sala</span>
+        <button id="btn-chat-hud-close" type="button" class="btn btn-xs btn-stone" aria-label="Fechar chat">×</button>
+      </div>
       <div id="chat-hud-list" aria-live="polite"></div>
       <form id="chat-hud-form">
         <input id="chat-hud-input" type="text" class="field-input" maxlength="200" placeholder="Mensagem... (Enter)">
@@ -226,11 +229,6 @@
       </div>
 
       <div class="touch-right-zone">
-        <div class="touch-pills-row">
-          <button type="button" class="touch-pill-btn is-drop" data-touch-btn="CDOWN">Drop</button>
-          <button type="button" class="touch-pill-btn is-dive" data-touch-btn="Z">Mergulho</button>
-          <button type="button" class="touch-pill-btn is-start" data-touch-btn="START" title="Pausa">II</button>
-        </div>
         <div class="touch-diamond">
           <button type="button" class="touch-btn is-lob" data-touch-btn="CUP">
             <span class="touch-btn-main">↑</span>
@@ -412,13 +410,12 @@
             </button>
           </div>
           <div class="ps4-guide-grid">
-            <div class="ps4-map-item ps4-map-power"><span class="keycap keycap-power">L / R1</span><span><strong>⚡ Especial (100%) / Defesa (50%+)</strong></span></div>
-            <div class="ps4-map-item"><span class="keycap">WASD / Setas</span><span><strong>Mover</strong> · Analóg. Esq</span></div>
-            <div class="ps4-map-item"><span class="ps4-sym ps4-cross">✕</span><span><strong>Topspin</strong> · H / Espaço <em>(segure = mais força)</em></span></div>
-            <div class="ps4-map-item"><span class="ps4-sym ps4-square">□</span><span><strong>Slice</strong> · J <em>(segure = mais curva)</em></span></div>
-            <div class="ps4-map-item"><span class="ps4-sym ps4-circle">○</span><span><strong>Flat / Smash</strong> · K</span></div>
-            <div class="ps4-map-item"><span class="ps4-sym ps4-triangle">△</span><span><strong>Lob / Drop</strong> · U / O · L1</span></div>
-            <div class="ps4-map-item"><span class="keycap">L2 / R2</span><span><strong>Mergulho</strong> · Shift</span></div>
+            <div class="ps4-map-item ps4-map-power"><span class="ps4-sym ps4-circle">○</span><span><strong>Smash / ⚡ Especial (100%)</strong> · K · <em>solta o Especial automático quando carregado!</em></span></div>
+            <div class="ps4-map-item"><span class="keycap">WASD / Setas</span><span><strong>Mover</strong> · Analóg. Esq / D-Pad</span></div>
+            <div class="ps4-map-item"><span class="ps4-sym ps4-cross">✕</span><span><strong>Topspin</strong> · H / Espaço <em>(segure = força)</em></span></div>
+            <div class="ps4-map-item"><span class="ps4-sym ps4-square">□</span><span><strong>Slice</strong> · J <em>(Trás+J ou 2× = Drop)</em></span></div>
+            <div class="ps4-map-item"><span class="ps4-sym ps4-triangle">△</span><span><strong>Lob</strong> · U <em>(Trás+U = Drop)</em></span></div>
+            <div class="ps4-map-item"><span class="keycap">COMBO</span><span><strong>Mergulho</strong> · Corra p/ bola longe + qualquer ataque!</span></div>
           </div>
         </div>
 
@@ -503,14 +500,13 @@
     </div>
     <div class="dialog-body">
       <div class="guide-callout">
-        <strong>Teclado (H J K L) &amp; PS4 DualShock 4:</strong>
-        <strong>WASD / Setas</strong> Mover ·
-        <strong>H / Espaço / ✕</strong> Topspin <em>(segure = mais força)</em> ·
-        <strong>J / □</strong> Slice <em>(segure = mais curva)</em> ·
-        <strong>K / ○</strong> Flat / Smash ·
-        <strong>L / R1</strong> ⚡ Especial (100%) / Defesa (50%+) ·
-        <strong>U / O / △ / L1</strong> Lob / Drop ·
-        <strong>Shift / L2 / R2</strong> Mergulho.
+        <strong>4 Botões de Ataque + Combos de Movimento:</strong>
+        <strong>WASD / Setas / Analógico</strong> Mover ·
+        <strong>H / Espaço / ✕</strong> Topspin ·
+        <strong>J / □</strong> Slice <em>(puxe p/ trás + J ou 2× toque = Drop)</em> ·
+        <strong>K / ○</strong> Flat / Smash <em>(em 100% solta ⚡ Especial automático!)</em> ·
+        <strong>U / △</strong> Lob <em>(puxe p/ trás + U = Drop)</em> ·
+        <strong>Mergulho</strong>: corra na direção da bola longe + aperte qualquer ataque!
       </div>
 
       <div id="pad-status-banner" class="pad-banner">

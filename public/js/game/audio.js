@@ -294,20 +294,35 @@
     playTone(135, 32, 0.34, 'sine', 0.52, 0);
     playTone(210, 48, 0.24, 'sawtooth', 0.32, 0, 850);
 
-    // Shimmering sweep
-    playTone(440, 1320, 0.22, 'triangle', 0.20, 0.01);
-    playTone(880, 1760, 0.18, 'sine', 0.14, 0.03);
-
-    // Fiery / electric / phantom crackle texture
-    if (/zap|thunder|shock|volt|electric/.test(k)) {
-      playNoiseBurst(0.22, 'bandpass', 3600, 1200, 2.8, 0.32, 0);
-      playTone(1480, 620, 0.16, 'square', 0.12, 0.01, 2400);
-    } else if (/phantom|boo|ghost|shadow/.test(k)) {
-      playTone(620, 240, 0.28, 'sine', 0.22, 0.02);
-      playNoiseBurst(0.24, 'bandpass', 1400, 420, 1.8, 0.26, 0);
+    // Character-authentic TBRB original sound textures
+    if (/corner_seek|awp|bazooka/.test(k)) {
+      // Sniper Bazuca Bullet Bill launch cannon boom + whistling rocket
+      playTone(110, 28, 0.42, 'sawtooth', 0.48, 0, 720);
+      playNoiseBurst(0.32, 'lowpass', 1400, 260, 0.8, 0.44, 0);
+      playTone(920, 480, 0.30, 'sine', 0.16, 0.04);
+    } else if (/mega_curve|belt/.test(k)) {
+      // Kalça Gingado & Chicote de Cinto whip crack + funky synth chord
+      playNoiseBurst(0.14, 'highpass', 2600, 5200, 1.8, 0.40, 0);
+      playTone(392, 784, 0.18, 'triangle', 0.22, 0.01);
+      playTone(587.3, 1174.6, 0.20, 'sine', 0.16, 0.04);
+    } else if (/self_boost|boot/.test(k)) {
+      // Bota Pisotear Gigante + wind-up spring zip
+      playTone(260, 1040, 0.22, 'triangle', 0.24, 0);
+      playTone(520, 1560, 0.22, 'sine', 0.18, 0.05);
+      playNoiseBurst(0.20, 'bandpass', 1600, 480, 1.0, 0.32, 0);
+    } else if (/vanish|wingardium|ghost|phantom/.test(k)) {
+      // Bruxo Vingarde Leve Ovo levitation chime + ghostly warp
+      playTone(740, 1480, 0.26, 'sine', 0.22, 0);
+      playTone(620, 260, 0.30, 'triangle', 0.20, 0.03);
+      playNoiseBurst(0.24, 'bandpass', 1800, 520, 2.0, 0.24, 0.02);
+    } else if (/mega_knockback|plague|zap|thunder/.test(k)) {
+      // Peste Pena de Morte dark thunderbolt crack
+      playNoiseBurst(0.28, 'bandpass', 3800, 900, 2.4, 0.42, 0);
+      playTone(1520, 420, 0.20, 'square', 0.16, 0.01, 2400);
+      playTone(95, 28, 0.42, 'sawtooth', 0.38, 0.02, 500);
     } else {
+      playTone(440, 1320, 0.22, 'triangle', 0.20, 0.01);
       playNoiseBurst(0.26, 'bandpass', 2400, 380, 0.9, 0.40, 0);
-      playNoiseBurst(0.18, 'highpass', 1800, 3200, 1.2, 0.20, 0.02);
     }
 
     // Crowd roar

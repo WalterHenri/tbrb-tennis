@@ -289,6 +289,17 @@
   var ballHalo = null;
   var ballHaloMat = null;
   var ballShadow = null;
+  var specialBulletGroup = null;
+  var specialBulletFlame = null;
+  var specialEggGroup = null;
+  var specialEggRingA = null;
+  var specialEggRingB = null;
+  var specialDiscoGroup = null;
+  var specialDiscoRingMat = null;
+  var specialPlagueGroup = null;
+  var stompBootFx = null;
+  var lightningStrikeFx = null;
+  var explosionFx = null;
   var trailMesh = null;
   var trailPositions = null;
   var trailColors = null;
@@ -465,6 +476,9 @@
       loadCachedSpriteTexture(THREE, rid, 'front');
       loadCachedSpriteTexture(THREE, rid, 'back');
       loadCachedSpriteTexture(THREE, rid, 'swing');
+      loadCachedSpriteTexture(THREE, rid, 'run1');
+      loadCachedSpriteTexture(THREE, rid, 'run2');
+      loadCachedSpriteTexture(THREE, rid, 'dive');
     }
     for (var j = 0; j < COURT_IDS.length; j++) {
       loadCachedBackdropTexture(THREE, COURT_IDS[j]);
@@ -837,6 +851,28 @@
       ctx.stroke();
     }
     return new THREE.CanvasTexture(c);
+  }
+
+  function makeRacketStringTexture(THREE) {
+    if (racketStringTex) return racketStringTex;
+    var c = document.createElement('canvas');
+    c.width = 64;
+    c.height = 64;
+    var ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, 64, 64);
+    ctx.strokeStyle = 'rgba(248, 250, 252, 0.85)';
+    ctx.lineWidth = 2;
+    for (var i = 8; i < 64; i += 10) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0); ctx.lineTo(i, 64);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, i); ctx.lineTo(64, i);
+      ctx.stroke();
+    }
+    racketStringTex = new THREE.CanvasTexture(c);
+    racketStringTex.needsUpdate = true;
+    return racketStringTex;
   }
 
   function updateSkyCanvas(theme) {
@@ -1864,7 +1900,180 @@
     ballHalo = new THREE.Mesh(new THREE.SphereGeometry(COURT_DIMS.ballRadius, 8, 6), ballHaloMat);
     ballHalo.visible = false;
     ballGroup.add(ballHalo);
+
+    // TBRB Original Special 3D Projectiles attached to ballGroup (zero alloc in render)
+    // 1. Galo Sniper: Bazuca Bullet Bill
+    specialBulletGroup = new THREE.Group();
+    specialBulletGroup.visible = false;
+    var bbBodyMat = new THREE.MeshPhongMaterial({ color: 0x111827, shininess: 90 });
+    var bbBody = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.25, 0.62, 10), bbBodyMat);
+    bbBody.rotation.x = Math.PI / 2;
+    var bbNose = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), bbBodyMat);
+    bbNose.position.z = 0.31;
+    var bbRim = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.08, 10), new THREE.MeshLambertMaterial({ color: 0xdc2626 }));
+    bbRim.rotation.x = Math.PI / 2;
+    bbRim.position.z = -0.28;
+    var bbEyeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    var bbPupilMat = new THREE.MeshBasicMaterial({ color: 0x090b10 });
+    var bbEyeL = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 5), bbEyeMat);
+    bbEyeL.position.set(-0.16, 0.08, 0.16);
+    var bbEyeR = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 5), bbEyeMat);
+    bbEyeR.position.set(0.16, 0.08, 0.16);
+    var bbPupL = new THREE.Mesh(new THREE.SphereGeometry(0.038, 5, 4), bbPupilMat);
+    bbPupL.position.set(-0.19, 0.08, 0.21);
+    var bbPupR = new THREE.Mesh(new THREE.SphereGeometry(0.038, 5, 4), bbPupilMat);
+    bbPupR.position.set(0.19, 0.08, 0.21);
+    specialBulletFlame = new THREE.Mesh(
+      new THREE.ConeGeometry(0.20, 0.65, 8),
+      new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    specialBulletFlame.rotation.x = -Math.PI / 2;
+    specialBulletFlame.position.z = -0.58;
+    specialBulletGroup.add(bbBody, bbNose, bbRim, bbEyeL, bbEyeR, bbPupL, bbPupR, specialBulletFlame);
+    ballGroup.add(specialBulletGroup);
+
+    // 2. Galo Bruxo: Vingarde Leve Ovo (levitating arcane egg + orbiting rune rings)
+    specialEggGroup = new THREE.Group();
+    specialEggGroup.visible = false;
+    var eggMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.27, 10, 8),
+      new THREE.MeshPhongMaterial({ color: 0xfef3c7, emissive: 0x6b21a8, emissiveIntensity: 0.45, shininess: 70 })
+    );
+    eggMesh.scale.set(0.84, 1.24, 0.84);
+    var eggRingMat = new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+    specialEggRingA = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.035, 6, 18), eggRingMat);
+    specialEggRingB = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.03, 6, 18), new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
+    specialEggRingB.rotation.x = Math.PI / 2;
+    specialEggGroup.add(eggMesh, specialEggRingA, specialEggRingB);
+    ballGroup.add(specialEggGroup);
+
+    // 3. Galo de Kalça: Gingado & Chicote de Cinto neon whip rings
+    specialDiscoGroup = new THREE.Group();
+    specialDiscoGroup.visible = false;
+    specialDiscoRingMat = new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+    var discoR1 = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.045, 6, 16), specialDiscoRingMat);
+    var discoR2 = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.035, 6, 16), specialDiscoRingMat);
+    discoR2.rotation.y = Math.PI / 2;
+    specialDiscoGroup.add(discoR1, discoR2);
+    ballGroup.add(specialDiscoGroup);
+
+    // 4. Galo Peste: Pena de Morte dark shadow orb
+    specialPlagueGroup = new THREE.Group();
+    specialPlagueGroup.visible = false;
+    var plagueCore = new THREE.Mesh(
+      new THREE.SphereGeometry(0.31, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0x18181b })
+    );
+    var plagueRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.48, 0.05, 6, 16),
+      new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    plagueRing.rotation.x = Math.PI / 3;
+    specialPlagueGroup.add(plagueCore, plagueRing);
+    ballGroup.add(specialPlagueGroup);
+
     scene.add(ballGroup);
+
+    // Impact Spectacle VFX (pre-allocated once, reused on TBRB special bounces)
+    // A. Galo de Bota: Giant Boot / Jordan Stomp dropping from the sky
+    var stompRoot = new THREE.Group();
+    stompRoot.visible = false;
+    var stompGreenMat = new THREE.MeshPhongMaterial({ color: 0x22c55e, shininess: 65, transparent: true, opacity: 0.95 });
+    var stompYellowMat = new THREE.MeshLambertMaterial({ color: 0xfacc15, transparent: true, opacity: 0.95 });
+    var stompSoleMat = new THREE.MeshLambertMaterial({ color: 0x14532d, transparent: true, opacity: 0.95 });
+    var stompShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.58, 1.35, 10), stompGreenMat);
+    stompShaft.position.set(0, 0.92, -0.25);
+    var stompCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.62, 0.30, 10), stompYellowMat);
+    stompCuff.position.set(0, 1.62, -0.25);
+    var stompFoot = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.58, 1.85), stompGreenMat);
+    stompFoot.position.set(0, 0.35, 0.25);
+    var stompToe = new THREE.Mesh(new THREE.SphereGeometry(0.58, 10, 8), stompGreenMat);
+    stompToe.scale.set(1.0, 0.62, 1.0);
+    stompToe.position.set(0, 0.32, 1.12);
+    var stompSole = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.14, 2.25), stompSoleMat);
+    stompSole.position.set(0, 0.07, 0.32);
+    var stompRingMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.9, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+    var stompRing = new THREE.Mesh(new THREE.RingGeometry(0.8, 1.4, 20), stompRingMat);
+    stompRing.rotation.x = -Math.PI / 2;
+    stompRing.position.y = 0.05;
+    var stompBootMeshGroup = new THREE.Group();
+    stompBootMeshGroup.add(stompShaft, stompCuff, stompFoot, stompToe, stompSole);
+    stompRoot.add(stompBootMeshGroup, stompRing);
+    scene.add(stompRoot);
+    stompBootFx = {
+      root: stompRoot,
+      bootGroup: stompBootMeshGroup,
+      ring: stompRing,
+      ringMat: stompRingMat,
+      mats: [stompGreenMat, stompYellowMat, stompSoleMat],
+      t: 0,
+      dur: 1.05,
+    };
+
+    // B. Galo Peste: Sky Lightning Bolt Strike (fatalityPeste)
+    var boltRoot = new THREE.Group();
+    boltRoot.visible = false;
+    var boltCoreMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 1.0, blending: THREE.AdditiveBlending, depthWrite: false });
+    var boltGlowMat = new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+    var boltSegs = [
+      [0, 13.0, 0, 0.32, 3.6, 0.22],
+      [0.55, 9.8, 0.15, 0.28, 3.5, -0.30],
+      [-0.45, 6.6, -0.1, 0.26, 3.5, 0.28],
+      [0.35, 3.6, 0.1, 0.24, 3.4, -0.22],
+      [0.0, 1.1, 0.0, 0.22, 2.5, 0.08],
+    ];
+    for (var bs = 0; bs < boltSegs.length; bs++) {
+      var sg = boltSegs[bs];
+      var bCore = new THREE.Mesh(new THREE.CylinderGeometry(sg[3] * 0.55, sg[3] * 0.45, sg[4], 6), boltCoreMat);
+      bCore.position.set(sg[0], sg[1], sg[2]);
+      bCore.rotation.z = sg[5];
+      var bGlow = new THREE.Mesh(new THREE.CylinderGeometry(sg[3] * 1.45, sg[3] * 1.25, sg[4], 6), boltGlowMat);
+      bGlow.position.set(sg[0], sg[1], sg[2]);
+      bGlow.rotation.z = sg[5];
+      boltRoot.add(bGlow, bCore);
+    }
+    var boltDiscMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.9, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+    var boltDisc = new THREE.Mesh(new THREE.CircleGeometry(2.6, 20), boltDiscMat);
+    boltDisc.rotation.x = -Math.PI / 2;
+    boltDisc.position.y = 0.06;
+    boltRoot.add(boltDisc);
+    scene.add(boltRoot);
+    lightningStrikeFx = {
+      root: boltRoot,
+      coreMat: boltCoreMat,
+      glowMat: boltGlowMat,
+      discMat: boltDiscMat,
+      disc: boltDisc,
+      t: 0,
+      dur: 0.62,
+    };
+
+    // C. Galo Sniper: Bazuca Explosion Burst (fatalitySniper)
+    var expRoot = new THREE.Group();
+    expRoot.visible = false;
+    var expCoreMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
+    var expOuterMat = new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+    var expRingMat = new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.9, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+    var expCore = new THREE.Mesh(new THREE.SphereGeometry(0.95, 10, 8), expCoreMat);
+    expCore.position.y = 0.65;
+    var expOuter = new THREE.Mesh(new THREE.SphereGeometry(1.45, 10, 8), expOuterMat);
+    expOuter.position.y = 0.72;
+    var expRing = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.55, 20), expRingMat);
+    expRing.rotation.x = -Math.PI / 2;
+    expRing.position.y = 0.06;
+    expRoot.add(expOuter, expCore, expRing);
+    scene.add(expRoot);
+    explosionFx = {
+      root: expRoot,
+      core: expCore,
+      outer: expOuter,
+      ring: expRing,
+      coreMat: expCoreMat,
+      outerMat: expOuterMat,
+      ringMat: expRingMat,
+      t: 0,
+      dur: 0.65,
+    };
 
     ballShadow = new THREE.Mesh(
       new THREE.CircleGeometry(0.25, 12),
@@ -2023,6 +2232,9 @@
     var frontTex = loadCachedSpriteTexture(THREE, roosterId, 'front');
     var backTex = loadCachedSpriteTexture(THREE, roosterId, 'back');
     var swingTex = loadCachedSpriteTexture(THREE, roosterId, 'swing');
+    var run1Tex = loadCachedSpriteTexture(THREE, roosterId, 'run1');
+    var run2Tex = loadCachedSpriteTexture(THREE, roosterId, 'run2');
+    var diveTex = loadCachedSpriteTexture(THREE, roosterId, 'dive');
 
     var cData = getCharacterData(roosterId);
     var powerColorHex = cData && cData.power && cData.power.color
@@ -2038,7 +2250,7 @@
       opacity: 0.45,
       depthWrite: false,
     });
-    var shadow = new THREE.Mesh(new THREE.CircleGeometry(0.58, 18), shadowMat);
+    var shadow = new THREE.Mesh(new THREE.CircleGeometry(0.60, 18), shadowMat);
     shadow.rotation.x = -Math.PI / 2;
     shadow.position.y = 0.018;
     root.add(shadow);
@@ -2175,7 +2387,7 @@
     boostRingMesh.rotation.x = -Math.PI / 2;
     boostGroup.add(boostAuraMesh, boostRingMesh);
 
-    // 5. Billboard Rig
+    // 5. HD-2D Multi-Frame Animated Sprite Billboard Rig
     var billboardRig = new THREE.Group();
     root.add(billboardRig);
 
@@ -2185,16 +2397,16 @@
     var spriteMat = new THREE.MeshBasicMaterial({
       map: frontTex,
       transparent: true,
-      alphaTest: 0.06,
+      alphaTest: 0.08,
       side: THREE.DoubleSide,
     });
-    var spriteMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.35, 2.35), spriteMat);
-    spriteMesh.position.set(0, 1.15, 0);
+    var spriteMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.38, 2.38), spriteMat);
+    spriteMesh.position.set(0, 1.16, 0);
     spritePivot.add(spriteMesh);
 
     // Glowing 3D Slash Arc Mesh flashing next to the rooster on swing
     var slashGroup = new THREE.Group();
-    slashGroup.position.set(0, 1.15, 0.10);
+    slashGroup.position.set(0, 1.15, 0.14);
     slashGroup.visible = false;
     billboardRig.add(slashGroup);
 
@@ -2227,7 +2439,7 @@
 
     // 6. Orbiting 3D Dizzy Stars above head
     var dizzyGroup = new THREE.Group();
-    dizzyGroup.position.set(0, 2.22, 0);
+    dizzyGroup.position.set(0, 2.24, 0);
     var dizzyStarShape = new THREE.Shape();
     for (var dsi = 0; dsi < 10; dsi++) {
       var dr = (dsi % 2 === 0) ? 0.11 : 0.048;
@@ -2250,11 +2462,11 @@
     dizzyGroup.visible = false;
     root.add(dizzyGroup);
 
-    // 7. Minimalist Sleeker Overhead Player Badge Sprite (scale 0.82)
+    // 7. Minimalist Overhead Player Badge Sprite
     var badgeTex = makeBadgeTexture(THREE, badgeText || ('P' + (slotIndex + 1)), PLAYER_COLORS[slotIndex % 4]);
     var badgeMat = new THREE.SpriteMaterial({ map: badgeTex, depthTest: false, transparent: true });
     var badgeSprite = new THREE.Sprite(badgeMat);
-    badgeSprite.position.set(0, 2.42, 0);
+    badgeSprite.position.set(0, 2.44, 0);
     badgeSprite.scale.set(0.95 * 0.82, 0.48 * 0.82, 1);
     badgeSprite.renderOrder = 10;
     root.add(badgeSprite);
@@ -2288,6 +2500,9 @@
       texFront: frontTex,
       texBack: backTex,
       texSwing: swingTex,
+      texRun1: run1Tex,
+      texRun2: run2Tex,
+      texDive: diveTex,
       powerColorHex: powerColorHex,
       slashGroup: slashGroup,
       slashOuterMat: slashOuterMat,
@@ -2304,6 +2519,9 @@
       hasPrevPos: false,
       smoothVx: 0,
       smoothVz: 0,
+      walkPhase: slotIndex * 0.9,
+      stepDustAccum: 0,
+      faceDir: 1,
     };
   }
 
@@ -2591,9 +2809,23 @@
       } else if (ev.type === 'hazard_spawn') {
         var hKind = ev.kind || ev.hazardKind || ev.typeName || 'fire';
         var hCol = hexToThreeColor(ev.color, getHazardBurstColor(hKind));
-        spawnHitSparks(ev.x || 0, 0.25, ev.z || 0, hCol, 22);
-        cameraShake = Math.max(cameraShake, 0.42);
-        crowdExcitement = Math.max(crowdExcitement, 0.75);
+        spawnHitSparks(ev.x || 0, 0.25, ev.z || 0, hCol, 26);
+        cameraShake = Math.max(cameraShake, 0.46);
+        crowdExcitement = Math.max(crowdExcitement, 0.85);
+        // Trigger TBRB Original Impact 3D Spectacles!
+        if (hKind === 'mud' && stompBootFx) {
+          stompBootFx.t = stompBootFx.dur;
+          stompBootFx.root.position.set(ev.x || 0, 0, ev.z || 0);
+          stompBootFx.root.visible = true;
+        } else if (hKind === 'poison' && lightningStrikeFx) {
+          lightningStrikeFx.t = lightningStrikeFx.dur;
+          lightningStrikeFx.root.position.set(ev.x || 0, 0, ev.z || 0);
+          lightningStrikeFx.root.visible = true;
+        } else if (hKind === 'crater' && explosionFx) {
+          explosionFx.t = explosionFx.dur;
+          explosionFx.root.position.set(ev.x || 0, 0, ev.z || 0);
+          explosionFx.root.visible = true;
+        }
       } else if (ev.type === 'bounce') {
         var theme = COURT_THEMES[currentCourtId] || COURT_THEMES.shopping;
         spawnHitSparks(ev.x || 0, 0.08, ev.z || 0, theme.bounceSparkColor || 0xe2e8f0, 5);
@@ -2988,12 +3220,75 @@
     }
   }
 
+  function updateSpecialImpactVfx(stepDt) {
+    if (stompBootFx && stompBootFx.t > 0) {
+      stompBootFx.t = Math.max(0, stompBootFx.t - stepDt);
+      if (stompBootFx.t <= 0) {
+        stompBootFx.root.visible = false;
+      } else {
+        var p = 1 - (stompBootFx.t / stompBootFx.dur);
+        var dropY = p < 0.22 ? (1 - p / 0.22) * 10.5 : 0;
+        var squashY = (p >= 0.22 && p < 0.36) ? (0.72 + ((p - 0.22) / 0.14) * 0.28) : 1.0;
+        var squashXZ = (p >= 0.22 && p < 0.36) ? (1.28 - ((p - 0.22) / 0.14) * 0.28) : 1.0;
+        var fade = p > 0.72 ? Math.max(0, 1 - (p - 0.72) / 0.28) : 1.0;
+        stompBootFx.bootGroup.position.y = dropY;
+        stompBootFx.bootGroup.scale.set(1.25 * squashXZ, 1.25 * squashY, 1.25 * squashXZ);
+        for (var m = 0; m < stompBootFx.mats.length; m++) {
+          stompBootFx.mats[m].opacity = 0.95 * fade;
+        }
+        var ringP = Math.max(0, (p - 0.20) / 0.80);
+        stompBootFx.ring.scale.setScalar(0.5 + ringP * 2.8);
+        stompBootFx.ringMat.opacity = (1 - ringP) * 0.88;
+      }
+    }
+
+    if (lightningStrikeFx && lightningStrikeFx.t > 0) {
+      lightningStrikeFx.t = Math.max(0, lightningStrikeFx.t - stepDt);
+      if (lightningStrikeFx.t <= 0) {
+        lightningStrikeFx.root.visible = false;
+      } else {
+        var lp = 1 - (lightningStrikeFx.t / lightningStrikeFx.dur);
+        var flicker = Math.sin(clockElapsed * 68) > -0.35 ? 1.0 : 0.35;
+        var lFade = Math.max(0, 1 - lp) * flicker;
+        lightningStrikeFx.coreMat.opacity = lFade;
+        lightningStrikeFx.glowMat.opacity = lFade * 0.82;
+        lightningStrikeFx.discMat.opacity = Math.max(0, 1 - lp) * 0.85;
+        lightningStrikeFx.disc.scale.setScalar(0.6 + lp * 1.6);
+        lightningStrikeFx.root.rotation.y = clockElapsed * 4.0;
+      }
+    }
+
+    if (explosionFx && explosionFx.t > 0) {
+      explosionFx.t = Math.max(0, explosionFx.t - stepDt);
+      if (explosionFx.t <= 0) {
+        explosionFx.root.visible = false;
+      } else {
+        var ep = 1 - (explosionFx.t / explosionFx.dur);
+        var eFade = Math.max(0, 1 - ep);
+        var sCore = 0.45 + ep * 2.1;
+        var sOut = 0.55 + ep * 2.6;
+        explosionFx.core.scale.setScalar(sCore);
+        explosionFx.outer.scale.setScalar(sOut);
+        explosionFx.ring.scale.setScalar(0.6 + ep * 2.9);
+        explosionFx.coreMat.opacity = eFade * 0.95;
+        explosionFx.outerMat.opacity = eFade * 0.78;
+        explosionFx.ringMat.opacity = eFade * 0.90;
+      }
+    }
+  }
+
   function updateBallAndMarkers(state, stepDt) {
     var ball = state && state.ball ? state.ball : null;
     if (ball) {
-      var bx = ball.x || 0;
-      var by = Math.max(COURT_DIMS.ballRadius, ball.y || COURT_DIMS.ballRadius);
-      var bz = ball.z || 0;
+      // Smoothly decay visual network correction offset (zero stutter on Guest)
+      var ballDecay = Math.exp(-22 * stepDt);
+      if (ball.renderOffX) { ball.renderOffX *= ballDecay; if (Math.abs(ball.renderOffX) < 0.004) ball.renderOffX = 0; }
+      if (ball.renderOffY) { ball.renderOffY *= ballDecay; if (Math.abs(ball.renderOffY) < 0.004) ball.renderOffY = 0; }
+      if (ball.renderOffZ) { ball.renderOffZ *= ballDecay; if (Math.abs(ball.renderOffZ) < 0.004) ball.renderOffZ = 0; }
+
+      var bx = (ball.x || 0) + (ball.renderOffX || 0);
+      var by = Math.max(COURT_DIMS.ballRadius, (ball.y || COURT_DIMS.ballRadius) + (ball.renderOffY || 0));
+      var bz = (ball.z || 0) + (ball.renderOffZ || 0);
       ballGroup.position.set(bx, by, bz);
       ballMesh.rotation.x += (ball.vz || 0) * stepDt * 0.8 + stepDt * 4;
       ballMesh.rotation.z -= (ball.vx || 0) * stepDt * 0.8;
@@ -3002,6 +3297,52 @@
       ballMesh.material.transparent = true;
       ballMesh.material.opacity = alpha;
       ballMesh.material.depthWrite = alpha > 0.85;
+
+      // Character-specific TBRB Original 3D Special Projectiles!
+      var pid = ball.powerId || '';
+      var showBullet = pid === 'awp_shot';
+      var showEgg = pid === 'wingardium_ghost';
+      var showDisco = pid === 'belt_whip';
+      var showPlague = pid === 'plague_swarm';
+      ballMesh.visible = !showBullet && !showEgg;
+
+      if (specialBulletGroup) {
+        specialBulletGroup.visible = showBullet;
+        if (showBullet) {
+          var bvx = ball.vx || 0;
+          var bvz = ball.vz || -1;
+          specialBulletGroup.rotation.y = Math.atan2(bvx, bvz);
+          if (specialBulletFlame) {
+            specialBulletFlame.scale.setScalar(0.88 + Math.sin(clockElapsed * 48) * 0.25);
+          }
+        }
+      }
+      if (specialEggGroup) {
+        specialEggGroup.visible = showEgg && alpha > 0.08;
+        if (showEgg) {
+          specialEggGroup.rotation.y += stepDt * 5.2;
+          if (specialEggRingA) specialEggRingA.rotation.z += stepDt * 6.5;
+          if (specialEggRingB) specialEggRingB.rotation.y -= stepDt * 7.2;
+        }
+      }
+      if (specialDiscoGroup) {
+        specialDiscoGroup.visible = showDisco;
+        if (showDisco) {
+          specialDiscoGroup.rotation.x += stepDt * 7.5;
+          specialDiscoGroup.rotation.y += stepDt * 9.0;
+          if (specialDiscoRingMat) {
+            tmpColor.setHSL((clockElapsed * 2.4) % 1, 0.95, 0.58);
+            specialDiscoRingMat.color.copy(tmpColor);
+          }
+        }
+      }
+      if (specialPlagueGroup) {
+        specialPlagueGroup.visible = showPlague;
+        if (showPlague) {
+          specialPlagueGroup.rotation.y += stepDt * 6.0;
+          specialPlagueGroup.rotation.z -= stepDt * 8.0;
+        }
+      }
 
       // Update live speed radar display (only redraws canvas when integer km/h changes)
       var kmh = typeof ball.speedKmh === 'number' ? Math.round(ball.speedKmh) : 0;
@@ -3083,6 +3424,7 @@
 
   function updateRoostersAndCamera(state, stepDt) {
     var players = state && Array.isArray(state.players) ? state.players : null;
+    var ballRef = state && state.ball ? state.ball : null;
     var maxNearAbsZ = 0;
 
     if (players) {
@@ -3102,15 +3444,20 @@
         var slot = playerSlots[pi];
         if (!slot) continue;
 
-        var px = p.x || 0;
-        var pz = p.z || 0;
+        // Smoothly decay visual network correction offset (butter-smooth 60fps for Guests)
+        var pDecay = Math.exp(-18 * stepDt);
+        if (p.renderOffX) { p.renderOffX *= pDecay; if (Math.abs(p.renderOffX) < 0.004) p.renderOffX = 0; }
+        if (p.renderOffZ) { p.renderOffZ *= pDecay; if (Math.abs(p.renderOffZ) < 0.004) p.renderOffZ = 0; }
+
+        var px = (p.x || 0) + (p.renderOffX || 0);
+        var pz = (p.z || 0) + (p.renderOffZ || 0);
         var py = p.y || 0;
         slot.root.visible = true;
         slot.root.position.set(px, 0, pz);
 
         var vx = typeof p.vx === 'number' ? p.vx : 0;
         var vz = typeof p.vz === 'number' ? p.vz : 0;
-        if (slot.hasPrevPos && vx === 0 && vz === 0) {
+        if (slot.hasPrevPos && Math.abs(vx) < 0.05 && Math.abs(vz) < 0.05) {
           vx = (px - slot.prevX) / stepDt;
           vz = (pz - slot.prevZ) / stepDt;
         }
@@ -3133,71 +3480,110 @@
         var billYaw = Math.atan2(camDx, camDz);
         slot.billboardRig.rotation.y = billYaw;
 
+        // Screen-space horizontal velocity (+ = moving right on screen, - = moving left on screen)
         var screenVx = slot.smoothVx * Math.cos(billYaw) - slot.smoothVz * Math.sin(billYaw);
+        var speed = Math.hypot(slot.smoothVx, slot.smoothVz);
 
         var swingT = p.swingT || 0;
         var diveT = p.diveT || 0;
         var charge = p.charge || 0;
         var isCharging = Boolean(p.holdingShot) || charge > 0.05;
         var curStatus = p.status || '';
+        var isRunning = (p.anim === 'run' || speed > 0.55) && diveT <= 0 && swingT <= 0.04;
 
-        var desiredTex = swingT > 0.04 ? slot.texSwing : (isNearSide ? slot.texBack : slot.texFront);
+        // Update horizontal facing with clean hysteresis (all run/swing/dive sprites face right by default)
+        if (Math.abs(screenVx) > 0.45) {
+          slot.faceDir = screenVx >= 0 ? 1 : -1;
+        } else if (ballRef && (swingT > 0.04 || isCharging)) {
+          var bDx = (ballRef.x || 0) - px;
+          var bDz = (ballRef.z || 0) - pz;
+          var ballScreenX = bDx * Math.cos(billYaw) - bDz * Math.sin(billYaw);
+          if (Math.abs(ballScreenX) > 0.12) {
+            slot.faceDir = ballScreenX >= 0 ? 1 : -1;
+          }
+        }
+
+        // Advance walk/run animation phase proportional to real movement speed
+        if (isRunning) {
+          slot.walkPhase += stepDt * (6.8 + Math.min(speed, 13) * 1.15);
+          slot.stepDustAccum += stepDt * speed;
+          if (slot.stepDustAccum > 2.6) {
+            slot.stepDustAccum = 0;
+            spawnHitSparks(px, 0.06, pz, 0xe2e8f0, 2);
+          }
+        }
+
+        // Select crisp HD-2D sprite frame: Dive > Swing > Walk/Run Cycle > Idle (Back/Front)
+        var desiredTex;
+        var flipX = 1;
+        if (diveT > 0) {
+          desiredTex = slot.texDive;
+          flipX = slot.faceDir;
+        } else if (swingT > 0.04) {
+          desiredTex = slot.texSwing;
+          flipX = slot.faceDir;
+        } else if (isRunning) {
+          desiredTex = (Math.floor(slot.walkPhase / Math.PI) % 2 === 0) ? slot.texRun1 : slot.texRun2;
+          flipX = slot.faceDir;
+        } else {
+          desiredTex = isNearSide ? slot.texBack : slot.texFront;
+          flipX = 1;
+        }
+
         if (slot.spriteMat.map !== desiredTex) {
           slot.spriteMat.map = desiredTex;
           slot.spriteMat.needsUpdate = true;
         }
 
-        var scaleX = 1.0;
+        var absScaleX = 1.0;
         var scaleY = 1.0;
         var hopY = 0;
         var tiltZ = 0;
         var tiltX = 0;
         var tremorX = 0;
 
-        var speedSq = slot.smoothVx * slot.smoothVx + slot.smoothVz * slot.smoothVz;
-        var isRunning = (p.anim === 'run') || (speedSq > 0.25 && diveT <= 0 && swingT <= 0 && !isCharging);
-
         if (diveT > 0) {
-          var diveDir = Math.abs(screenVx) > 0.2 ? -Math.sign(screenVx) : (px >= 0 ? -1 : 1);
-          tiltZ = diveDir * 0.55;
-          hopY = 0.08 + py;
-          scaleX = 1.14;
-          scaleY = 0.88;
+          var diveArc = Math.sin(Math.min(1, diveT / 0.45) * Math.PI);
+          hopY = 0.08 + diveArc * 0.24 + py;
+          absScaleX = 1.14;
+          scaleY = 0.94;
+          tiltZ = -flipX * 0.08;
           if (!slot.prevDive) {
-            spawnHitSparks(px, 0.15, pz, 0xfde68a, 8);
+            spawnHitSparks(px, 0.15, pz, 0xfde68a, 10);
           }
           slot.prevDive = true;
         } else {
           slot.prevDive = false;
-          if (swingT > 0) {
+          if (swingT > 0.04) {
             var swingProg = 1 - Math.min(1, swingT / 0.36);
             var pop = Math.sin(Math.min(1, swingProg * 1.35) * Math.PI);
-            var popScale = 1 + pop * 0.16;
-            scaleX = popScale;
+            var popScale = 1 + pop * 0.15;
+            absScaleX = popScale;
             scaleY = popScale;
-            tiltZ = (1 - swingProg) * (px >= 0 ? 0.18 : -0.18);
-            hopY = pop * 0.12 + py;
+            tiltZ = -flipX * (0.12 - swingProg * 0.24);
+            hopY = pop * (p.swingType === 'smash' || p.swingType === 'power' ? 0.24 : 0.12) + py;
           } else if (isCharging) {
             var ch = Math.max(0, Math.min(1, charge));
-            scaleY = 1 - ch * 0.14;
-            scaleX = 1 + ch * 0.10;
+            scaleY = 1 - ch * 0.13;
+            absScaleX = 1 + ch * 0.10;
             tremorX = Math.sin(clockElapsed * 48 + pi) * 0.03 * ch;
             hopY = py;
           } else if (isRunning) {
-            hopY = Math.abs(Math.sin(clockElapsed * 13 + pi * 1.3)) * 0.14 + py;
-            tiltZ = Math.max(-0.18, Math.min(0.18, -screenVx * 0.022));
-            scaleY = 1 + Math.sin(clockElapsed * 26 + pi) * 0.03;
-            scaleX = 1 - Math.sin(clockElapsed * 26 + pi) * 0.02;
+            var strideBob = Math.abs(Math.sin(slot.walkPhase));
+            hopY = strideBob * 0.13 + py;
+            tiltZ = -flipX * Math.min(0.11, speed * 0.011);
+            scaleY = 1 + (strideBob - 0.5) * 0.06;
+            absScaleX = 1 - (strideBob - 0.5) * 0.04;
           } else {
-            var breathe = Math.sin(clockElapsed * 4 + pi * 0.8) * 0.025;
+            var breathe = Math.sin(clockElapsed * 4.2 + pi * 0.8) * 0.028;
             scaleY = 1 + breathe;
-            scaleX = 1 - breathe * 0.5;
+            absScaleX = 1 - breathe * 0.5;
             hopY = py;
           }
         }
 
         if (curStatus === 'knockback') {
-          tiltX = -0.34;
+          tiltX = -0.32;
           tiltZ = Math.sin(clockElapsed * 36) * 0.16;
           if (slot.prevStatus !== 'knockback') {
             spawnHitSparks(px, 0.5, pz, 0xff7b00, 14);
@@ -3214,11 +3600,11 @@
 
         slot.spritePivot.position.set(tremorX, hopY, 0);
         slot.spritePivot.rotation.set(tiltX, 0, tiltZ);
-        slot.spritePivot.scale.set(scaleX, scaleY, 1);
+        slot.spritePivot.scale.set(absScaleX * flipX, scaleY, 1);
 
-        var shadowS = Math.max(0.55, 1.0 - hopY * 0.55);
-        slot.shadow.scale.set(diveT > 0 ? shadowS * 1.32 : shadowS, shadowS, 1);
-        slot.shadowMat.opacity = Math.max(0.18, 0.45 - hopY * 0.28);
+        var shadowS = Math.max(0.55, 1.0 - Math.max(0, hopY) * 0.50);
+        slot.shadow.scale.set(diveT > 0 ? shadowS * 1.38 : shadowS, shadowS, 1);
+        slot.shadowMat.opacity = Math.max(0.18, 0.45 - Math.max(0, hopY) * 0.25);
 
         if (swingT > 0.02) {
           slot.slashGroup.visible = true;
@@ -3439,6 +3825,7 @@
     updateSparks(stepDt);
     updatePuffs(state, stepDt);
     updateHazards(state);
+    updateSpecialImpactVfx(stepDt);
     updateBallAndMarkers(state, stepDt);
     updateRoostersAndCamera(state, stepDt);
 
@@ -3587,6 +3974,17 @@
     if (radarTex && typeof radarTex.dispose === 'function') {
       radarTex.dispose();
     }
+    specialBulletGroup = null;
+    specialBulletFlame = null;
+    specialEggGroup = null;
+    specialEggRingA = null;
+    specialEggRingB = null;
+    specialDiscoGroup = null;
+    specialDiscoRingMat = null;
+    specialPlagueGroup = null;
+    stompBootFx = null;
+    lightningStrikeFx = null;
+    explosionFx = null;
     radarTex = null;
     radarCanvas = null;
     radarCtx = null;

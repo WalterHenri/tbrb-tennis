@@ -4,11 +4,12 @@
   const PROFILE_KEY = 'tbrb-profile';
   const SETTINGS_KEY = 'tbrb-ui-settings';
   const FIXED_DT = 1 / 60;
-  const SNAPSHOT_INTERVAL_MS = 40; // 25 Hz
-  const INPUT_KEEPALIVE_MS = 66;   // 15 Hz keepalive when idle
+  const SNAPSHOT_INTERVAL_MS = 33; // ~30 Hz + immediate flush on critical events
+  const INPUT_KEEPALIVE_MS = 33;   // ~30 Hz keepalive for low-latency guests
   const CAMERA_FLIP_WIRE_BIT = 1 << 15; // 0x8000 (unused by BTN bits 0..13)
   const REMOTE_INPUT_STALE_MS = 900;
   const REPLAY_BUF_SIZE = 96;
+  const CRITICAL_SNAP_EVENTS = new Set(['hit', 'power_shot', 'hazard_spawn', 'call', 'power_point_replay', 'net', 'dive']);
   const MAJOR_CALL_RE = /^(GAME!|SET!|GAME,\s*SET\s*&\s*MATCH!|DEUCE!|TIEBREAK!|FAULT!|DOUBLE FAULT!)$/i;
 
   const CPU_FALLBACK_ROSTER = ['sniper', 'peste', 'kalsa', 'bota', 'bruxo'];
@@ -64,6 +65,16 @@
 
   const remoteInputs = [null, null, null, null];
   const remoteInputAt = [0, 0, 0, 0];
+  const remoteInputSeq = [0, 0, 0, 0];
+  const remotePressLatch = [0, 0, 0, 0];
+  let pendingSnapEvents = [];
+  let guestPendingInputs = [];
+  let lastGuestSentSeq = 0;
+
+  function isNewerSeq16(seq, prev) {
+    const diff = (seq - prev) & 0xffff;
+    return diff > 0 && diff < 0x8000;
+  }
 
   const replayRing = new Array(REPLAY_BUF_SIZE);
   let replayHead = 0;
@@ -352,7 +363,12 @@
     for (let i = 0; i < 4; i++) {
       remoteInputs[i] = null;
       remoteInputAt[i] = 0;
+      remoteInputSeq[i] = 0;
+      remotePressLatch[i] = 0;
     }
+    pendingSnapEvents = [];
+    guestPendingInputs = [];
+    lastGuestSentSeq = 0;
     endReplay();
     resetReplayBuffer();
     lastProcessedSnapTick = -1;
@@ -419,7 +435,12 @@
     for (let i = 0; i < 4; i++) {
       remoteInputs[i] = null;
       remoteInputAt[i] = 0;
+      remoteInputSeq[i] = 0;
+      remotePressLatch[i] = 0;
     }
+    pendingSnapEvents = [];
+    guestPendingInputs = [];
+    lastGuestSentSeq = 0;
     if (global.MT_UI) {
       if (typeof global.MT_UI.resetMatchHud === 'function') {
         global.MT_UI.resetMatchHud();
@@ -443,6 +464,11 @@
       if (slotPeer) {
         if (slotPeer.name) p.name = slotPeer.name;
         if (slotPeer.character) p.character = slotPeer.character;
+        if (i >= 1 && typeof slotPeer.rttMs === 'number') {
+          p.netLatencySec = Math.min(0.15, Math.max(0.02, slotPeer.rttMs * 0.0005));
+        }
+      } else {
+        p.netLatencySec = 0;
       }
     }
     if (global.MT_Renderer && typeof global.MT_Renderer.syncRoster === 'function') {
@@ -487,6 +513,8 @@
         if (audio && typeof audio.playBounce === 'function') audio.playBounce(ev.surface);
       } else if (ev.type === 'net') {
         if (audio && typeof audio.playNet === 'function') audio.playNet();
+      } else if (ev.type === 'out') {
+        if (audio && typeof audio.playCall === 'function') audio.playCall('out');
       } else if (ev.type === 'dive') {
         if (audio && typeof audio.playDive === 'function') audio.playDive();
       } else if (ev.type === 'toss') {
@@ -573,14 +601,33 @@
 
     for (let s = 1; s <= 3; s++) {
       const rem = remoteInputs[s];
+      const latch = remotePressLatch[s] & 0x3fff;
+      remotePressLatch[s] = 0;
       if (!rem || (now - remoteInputAt[s] > REMOTE_INPUT_STALE_MS)) {
-        inputs[s] = neutralInput();
+        inputs[s] = latch ? { buttons: latch, stickX: 0, stickY: 0 } : neutralInput();
         continue;
       }
       const wantsTeamBFlip = Boolean(rem.buttons & CAMERA_FLIP_WIRE_BIT) && isTeamBSlot(s);
-      inputs[s] = invertStickIfNeeded(rem, wantsTeamBFlip);
+      const inverted = invertStickIfNeeded(rem, wantsTeamBFlip);
+      inverted.buttons |= latch;
+      inputs[s] = inverted;
     }
     return inputs;
+  }
+
+  function syncRemoteLatencies(room) {
+    if (!matchState || !room || !Array.isArray(room.slots)) return;
+    for (let s = 1; s <= 3; s++) {
+      const p = matchState.players[s];
+      const peer = room.slots[s];
+      if (!p) continue;
+      if (peer && p.isHuman) {
+        const rtt = typeof peer.rttMs === 'number' ? peer.rttMs : 70;
+        p.netLatencySec = Math.min(0.15, Math.max(0.025, rtt * 0.0005));
+      } else {
+        p.netLatencySec = 0;
+      }
+    }
   }
 
   function startMainLoop() {
@@ -609,13 +656,18 @@
 
         if (amHost) {
           if (isStateActive(localInput) && ui) ui.pulseSlotLed(0);
+          syncRemoteLatencies(currentRoom);
 
           accumulator += clampedDt;
           let steps = 0;
+          let shouldFlushSnap = false;
           while (accumulator >= FIXED_DT && steps < 4) {
             const prevPhase = matchState.phase;
             const inputsBySlot = collectHostInputs(now, localInput, mySlot);
             engine.step(matchState, inputsBySlot, FIXED_DT);
+            if (prevPhase !== matchState.phase) {
+              shouldFlushSnap = true;
+            }
             if (prevPhase === 'serve_ready' && matchState.phase === 'serve_toss' && global.MT_Audio && typeof global.MT_Audio.playToss === 'function') {
               global.MT_Audio.playToss();
             }
@@ -626,16 +678,32 @@
             }
             if (Array.isArray(matchState.events) && matchState.events.length > 0) {
               handleMatchEvents(matchState.events, mySlot);
+              for (let ei = 0; ei < matchState.events.length; ei++) {
+                const evItem = matchState.events[ei];
+                pendingSnapEvents.push(evItem);
+                if (evItem && CRITICAL_SNAP_EVENTS.has(evItem.type)) {
+                  shouldFlushSnap = true;
+                }
+              }
+              if (pendingSnapEvents.length > 16) {
+                pendingSnapEvents = pendingSnapEvents.slice(-16);
+              }
             }
             accumulator -= FIXED_DT;
             steps += 1;
           }
 
-          if (net && net.hasOtherHumans() && now - lastSnapshotSentAt >= SNAPSHOT_INTERVAL_MS) {
+          if (net && net.hasOtherHumans() && (shouldFlushSnap || now - lastSnapshotSentAt >= SNAPSHOT_INTERVAL_MS)) {
             if (typeof engine.serializeSnapshot === 'function') {
-              net.sendSnapshot(engine.serializeSnapshot(matchState));
+              net.sendSnapshot(engine.serializeSnapshot(matchState, {
+                events: pendingSnapEvents,
+                ackSeqs: remoteInputSeq,
+              }));
+              pendingSnapEvents = [];
               lastSnapshotSentAt = now;
             }
+          } else if (!net || !net.hasOtherHumans()) {
+            pendingSnapEvents = [];
           }
         } else {
           if (mySlot >= 1 && mySlot <= 3) {
@@ -647,7 +715,10 @@
               stickY: localInput.stickY,
             };
             if (!statesEqual(wireState, lastGuestSentState) || now - lastGuestSentAt >= INPUT_KEEPALIVE_MS) {
-              net.sendLocalInput(wireState);
+              const sentSeq = net.sendLocalInput(wireState);
+              if (typeof sentSeq === 'number') {
+                lastGuestSentSeq = sentSeq;
+              }
               lastGuestSentState = wireState;
               lastGuestSentAt = now;
             }
@@ -661,9 +732,22 @@
             const predInputs = [neutralInput(), neutralInput(), neutralInput(), neutralInput()];
             if (mySlot >= 1 && mySlot <= 3) {
               const shouldFlip = Boolean(settings.cameraFlip) && isTeamBSlot(mySlot);
-              predInputs[mySlot] = invertStickIfNeeded(localInput, shouldFlip);
+              const inv = invertStickIfNeeded(localInput, shouldFlip);
+              predInputs[mySlot] = inv;
+              const normPred = engine.normalizeInput ? engine.normalizeInput(inv) : { stickX: 0, stickY: 0 };
+              const meP = matchState.players && matchState.players[mySlot];
+              guestPendingInputs.push({
+                seq: lastGuestSentSeq,
+                sx: normPred.stickX,
+                sy: normPred.stickY,
+                holding: Boolean(meP && (meP.holdingShot || (inv.buttons & 0x0403))),
+                dt: FIXED_DT,
+              });
+              if (guestPendingInputs.length > 36) {
+                guestPendingInputs.shift();
+              }
             }
-            engine.step(matchState, predInputs, FIXED_DT);
+            engine.step(matchState, predInputs, FIXED_DT, { guestPredict: true, localSlot: mySlot });
             if (prevPhase === 'serve_ready' && matchState.phase === 'serve_toss' && global.MT_Audio && typeof global.MT_Audio.playToss === 'function') {
               global.MT_Audio.playToss();
             }
@@ -1139,8 +1223,17 @@
         }
 
         const mySlot = getMySlot();
+        if (Array.isArray(snap.ak) && mySlot >= 1 && mySlot <= 3) {
+          const ackSeq = snap.ak[mySlot];
+          if (typeof ackSeq === 'number' && ackSeq > 0) {
+            guestPendingInputs = guestPendingInputs.filter((item) => isNewerSeq16(item.seq, ackSeq));
+          }
+        }
         if (typeof engine.applySnapshot === 'function') {
-          engine.applySnapshot(matchState, snap, mySlot);
+          engine.applySnapshot(matchState, snap, mySlot, {
+            rttMs: net.getRttMs(),
+            pendingInputs: guestPendingInputs,
+          });
         }
 
         const snapEvents = Array.isArray(snap.ev) && snap.ev.length > 0
@@ -1157,6 +1250,10 @@
         if (net.isHost() && slot >= 1 && slot <= 3) {
           remoteInputs[slot] = decoded;
           remoteInputAt[slot] = performance.now();
+          if (typeof decoded.seq === 'number') {
+            remoteInputSeq[slot] = decoded.seq;
+          }
+          remotePressLatch[slot] |= (decoded.buttons & 0x3fff);
           if (isStateActive(decoded)) ui.pulseSlotLed(slot);
         }
       },
@@ -1164,6 +1261,8 @@
         if (net.isHost() && slot >= 1 && slot <= 3) {
           remoteInputs[slot] = null;
           remoteInputAt[slot] = 0;
+          remoteInputSeq[slot] = 0;
+          remotePressLatch[slot] = 0;
         }
       },
       onError(err) {

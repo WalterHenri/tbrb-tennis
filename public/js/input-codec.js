@@ -22,29 +22,27 @@
   });
 
   var ACTION_LIST = Object.freeze([
-    { id: 'STICK_UP', label: 'Move Up', n64Label: 'Control Stick Up', hint: 'Move character toward top of court', bit: 0, isStick: true },
-    { id: 'STICK_DOWN', label: 'Move Down', n64Label: 'Control Stick Down', hint: 'Move character toward bottom of court', bit: 0, isStick: true },
-    { id: 'STICK_LEFT', label: 'Move Left', n64Label: 'Control Stick Left', hint: 'Move character left', bit: 0, isStick: true },
-    { id: 'STICK_RIGHT', label: 'Move Right', n64Label: 'Control Stick Right', hint: 'Move character right', bit: 0, isStick: true },
+    { id: 'STICK_UP', label: 'Mover Cima', n64Label: 'Analógico ↑', hint: 'Correr para a rede (W / ↑)', bit: 0, isStick: true, core: true },
+    { id: 'STICK_DOWN', label: 'Mover Baixo', n64Label: 'Analógico ↓', hint: 'Recuar / combo Drop com Slice ou Lob (S / ↓)', bit: 0, isStick: true, core: true },
+    { id: 'STICK_LEFT', label: 'Mover Esquerda', n64Label: 'Analógico ←', hint: 'Mover para esquerda (A / ←)', bit: 0, isStick: true, core: true },
+    { id: 'STICK_RIGHT', label: 'Mover Direita', n64Label: 'Analógico →', hint: 'Mover para direita (D / →)', bit: 0, isStick: true, core: true },
 
-    { id: 'A', label: 'Topspin (H)', n64Label: 'H / A / ✕', hint: 'Topspin — segure H para força', bit: BTN.A },
-    { id: 'B', label: 'Slice (J)', n64Label: 'J / B / □', hint: 'Slice — segure J para curva', bit: BTN.B },
-    { id: 'FLAT_SMASH', label: 'Flat / Smash (K)', n64Label: 'K / A+B / ○', hint: 'Flat veloz ou Smash em bola alta', bit: BTN.A | BTN.B },
-    { id: 'START', label: 'Start / Menu', n64Label: 'Enter / Options', hint: 'Abrir menu ou confirmar', bit: BTN.START },
+    { id: 'A', label: 'Topspin (H)', n64Label: 'H / ✕ / A', hint: 'Topspin — segure para carregar; corra longe + toque = Mergulho', bit: BTN.A, core: true },
+    { id: 'B', label: 'Slice / Drop (J)', n64Label: 'J / □ / X', hint: 'Slice — segure p/ trás + J ou 2× toque = Drop Shot', bit: BTN.B, core: true },
+    { id: 'FLAT_SMASH', label: 'Smash / ⚡ Especial (K)', n64Label: 'K / ○ / B', hint: 'Flat veloz, Smash ou ⚡ Especial automático em 100%!', bit: BTN.A | BTN.B, core: true },
+    { id: 'CUP', label: 'Lob / Drop (U)', n64Label: 'U / △ / Y', hint: 'Lob alto por cima do rival (segure p/ trás + U = Drop)', bit: BTN.CUP, core: true },
+    { id: 'START', label: 'Pausa / Menu', n64Label: 'Enter / Options', hint: 'Abrir menu ou confirmar', bit: BTN.START, core: true },
 
-    { id: 'Z', label: 'Mergulho (Shift)', n64Label: 'Shift / L2 / R2', hint: 'Mergulhar ou Defesa Especial (50%+)', bit: BTN.Z },
-    { id: 'R', label: '⚡ Especial / Defesa (L)', n64Label: 'L / R1', hint: 'Especial (100%) ou Defesa Especial (50%+)', bit: BTN.R },
-    { id: 'L', label: 'Drop Shot Alt (P)', n64Label: 'P / L1', hint: 'Deixadinha curta logo após a rede', bit: BTN.L },
-
-    { id: 'CUP', label: 'Lob (U)', n64Label: 'U / △', hint: 'Lob alto por cima do rival', bit: BTN.CUP },
-    { id: 'CDOWN', label: 'Drop Shot (O)', n64Label: 'O / R-Stick ↓', hint: 'Deixadinha curta na rede', bit: BTN.CDOWN },
-    { id: 'CLEFT', label: 'Camera Left', n64Label: 'N64 C-Left', hint: 'Camera / Court angle left', bit: BTN.CLEFT },
-    { id: 'CRIGHT', label: 'Camera Right', n64Label: 'N64 C-Right', hint: 'Camera / Court angle right', bit: BTN.CRIGHT },
-
-    { id: 'DUP', label: 'D-Pad Up', n64Label: 'N64 D-Up', hint: 'Directional Pad Up', bit: BTN.DUP },
-    { id: 'DDOWN', label: 'D-Pad Down', n64Label: 'N64 D-Down', hint: 'Directional Pad Down', bit: BTN.DDOWN },
-    { id: 'DLEFT', label: 'D-Pad Left', n64Label: 'N64 D-Left', hint: 'Directional Pad Left', bit: BTN.DLEFT },
-    { id: 'DRIGHT', label: 'D-Pad Right', n64Label: 'N64 D-Right', hint: 'Directional Pad Right', bit: BTN.DRIGHT },
+    { id: 'Z', label: 'Mergulho Extra (Opcional)', n64Label: 'Opcional', hint: 'Atalho extra — Mergulho já funciona no combo de movimento + ataque', bit: BTN.Z, core: false },
+    { id: 'R', label: 'Especial Alt (Opcional)', n64Label: 'Opcional', hint: 'Atalho extra — Smash (K / ○) em 100% já solta o Especial', bit: BTN.R, core: false },
+    { id: 'L', label: 'Drop Alt (Opcional)', n64Label: 'Opcional', hint: 'Atalho extra de Drop Shot', bit: BTN.L, core: false },
+    { id: 'CDOWN', label: 'Drop Extra (Opcional)', n64Label: 'Opcional', hint: 'Atalho extra de Drop Shot', bit: BTN.CDOWN, core: false },
+    { id: 'CLEFT', label: 'Camera Left', n64Label: 'C-Left', hint: 'Opcional', bit: BTN.CLEFT, core: false },
+    { id: 'CRIGHT', label: 'Camera Right', n64Label: 'C-Right', hint: 'Opcional', bit: BTN.CRIGHT, core: false },
+    { id: 'DUP', label: 'D-Pad Up', n64Label: 'D-Up', hint: 'Opcional', bit: BTN.DUP, core: false },
+    { id: 'DDOWN', label: 'D-Pad Down', n64Label: 'D-Down', hint: 'Opcional', bit: BTN.DDOWN, core: false },
+    { id: 'DLEFT', label: 'D-Pad Left', n64Label: 'D-Left', hint: 'Opcional', bit: BTN.DLEFT, core: false },
+    { id: 'DRIGHT', label: 'D-Pad Right', n64Label: 'D-Right', hint: 'Opcional', bit: BTN.DRIGHT, core: false },
   ]);
 
   function clampSlot(slot) {

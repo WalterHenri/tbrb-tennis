@@ -180,7 +180,14 @@ function createServerApp() {
           const ms = Number(msg.ms);
           if (Number.isFinite(ms) && ms >= 0 && ms < 10000) {
             peer.rttMs = Math.round(ms);
-            if (peer.roomCode) broadcastRoomState(roomManager.getRoom(peer.roomCode));
+            const room = peer.roomCode ? roomManager.getRoom(peer.roomCode) : null;
+            if (room) {
+              const now = Date.now();
+              if (room.status !== 'playing' || !room._lastRttBroadcastAt || (now - room._lastRttBroadcastAt) >= 15000) {
+                room._lastRttBroadcastAt = now;
+                broadcastRoomState(room);
+              }
+            }
           }
           break;
         }

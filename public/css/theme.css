@@ -1160,15 +1160,6 @@ textarea {
   box-shadow: 0 0 8px rgba(245, 197, 24, 0.75);
 }
 
-#power-hud.is-defense {
-  border-color: rgba(6, 182, 212, 0.75);
-  box-shadow: 0 0 12px rgba(6, 182, 212, 0.35);
-}
-
-#power-hud.is-defense .power-hud-fill {
-  background: linear-gradient(90deg, #0284c7 0%, var(--cyan) 70%, #fde047 100%);
-}
-
 #power-hud.is-ready {
   border-color: var(--gold);
   animation: powerReadyGlow 0.8s ease-in-out infinite alternate;
@@ -1353,20 +1344,31 @@ textarea {
   bottom: calc(max(14px, env(safe-area-inset-bottom)) + 54px);
   width: 340px;
   max-width: calc(100vw - 28px);
-  display: flex;
+  display: none;
   flex-direction: column;
   gap: 8px;
   pointer-events: none;
-  z-index: 24;
+  z-index: 26;
 }
 
 #chat-hud.is-open {
+  display: flex;
   pointer-events: auto;
   background: rgba(19, 23, 34, 0.96);
   border: 2.5px solid var(--border-comic);
   border-radius: var(--radius-lg);
   padding: 10px;
   box-shadow: 0 5px 0 var(--shadow-hard);
+}
+
+.chat-hud-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: var(--gold);
 }
 
 #chat-hud-list {
@@ -1534,17 +1536,17 @@ body.touch-on #touch-controls.is-active {
 
 .touch-diamond {
   display: grid;
-  grid-template-columns: 58px 66px;
-  grid-template-rows: 56px 66px;
-  gap: 8px;
+  grid-template-columns: 62px 70px;
+  grid-template-rows: 60px 70px;
+  gap: 10px;
   align-items: center;
   justify-items: center;
 }
 
 .touch-btn {
   position: relative;
-  width: 56px;
-  height: 56px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   border: 2.5px solid var(--border-comic);
   color: #fff;
@@ -1667,9 +1669,9 @@ body.touch-on #corner .btn-icon {
   border-radius: 10px;
 }
 
-body.touch-on #chat-hud {
+body.touch-on #chat-hud.is-open {
   left: max(50px, calc(env(safe-area-inset-left) + 48px));
-  top: 44%;
+  top: 48%;
   bottom: auto;
   transform: translateY(-50%);
   width: min(290px, calc(100vw - 64px));
@@ -1703,9 +1705,9 @@ body.touch-on #serve-hint {
     height: 34px;
     border-radius: 10px;
   }
-  body:not(.touch-off) #chat-hud {
+  body:not(.touch-off) #chat-hud.is-open {
     left: max(50px, calc(env(safe-area-inset-left) + 48px));
-    top: 44%;
+    top: 48%;
     bottom: auto;
     transform: translateY(-50%);
     width: min(290px, calc(100vw - 64px));
@@ -2559,14 +2561,14 @@ dialog.mt-dialog::backdrop {
   .touch-pill-btn { padding: 5px 9px; font-size: 0.68rem; }
 
   .touch-diamond {
-    grid-template-columns: 48px 54px;
-    grid-template-rows: 46px 54px;
-    gap: 6px;
+    grid-template-columns: 52px 58px;
+    grid-template-rows: 50px 58px;
+    gap: 7px;
   }
 
-  .touch-btn { width: 46px; height: 46px; }
-  .touch-btn.is-a { width: 54px; height: 54px; }
-  .touch-btn-main { font-size: 0.92rem; }
+  .touch-btn { width: 50px; height: 50px; }
+  .touch-btn.is-a { width: 58px; height: 58px; }
+  .touch-btn-main { font-size: 0.94rem; }
   .touch-btn-sub { display: none; }
 
   body.touch-on #corner,
@@ -2581,11 +2583,12 @@ dialog.mt-dialog::backdrop {
 
   .btn-icon { width: 28px; height: 28px; border-radius: 8px; }
 
-  body.touch-on #chat-hud,
-  body:not(.touch-off) #chat-hud {
-    top: 42%;
+  body.touch-on #chat-hud.is-open,
+  body:not(.touch-off) #chat-hud.is-open {
+    top: 50%;
     bottom: auto;
     transform: translateY(-50%);
     left: max(42px, calc(env(safe-area-inset-left) + 40px));
+    max-height: calc(100dvh - 54px);
   }
 }

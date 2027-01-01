@@ -12,7 +12,7 @@
       emoji: '🎯',
       stats: { speed: 70, power: 80, spin: 70, control: 100 },
       sprites: { portrait: './assets/sprites/sniper_portrait.png' },
-      power: { id: 'awp_shot', name: 'Tiro de AWP', icon: '🎯', desc: 'Disparo supersônico teleguiado no canto aberto da quadra!' },
+      power: { id: 'awp_shot', name: 'Bazuca Bullet Bill', icon: '🚀', desc: 'Dispara o Bullet Bill da bazuca no canto aberto e explode a quadra!' },
     },
     {
       id: 'kalsa',
@@ -24,7 +24,7 @@
       emoji: '👖',
       stats: { speed: 70, power: 70, spin: 90, control: 80 },
       sprites: { portrait: './assets/sprites/kalsa_portrait.png' },
-      power: { id: 'belt_whip', name: 'Chicote de Cinto', icon: '👖', desc: 'Curva ciano absurda 2.2x que entorta no ar!' },
+      power: { id: 'belt_whip', name: 'Gingado & Chicote', icon: '👖', desc: 'Chicote de cinto + gingado neon com curva 2.2x e pista escorregadia!' },
     },
     {
       id: 'bota',
@@ -36,7 +36,7 @@
       emoji: '🥾',
       stats: { speed: 100, power: 70, spin: 70, control: 70 },
       sprites: { portrait: './assets/sprites/bota_portrait.png' },
-      power: { id: 'boot_turbo', name: 'Pisão Turbo', icon: '🥾', desc: 'Golpe explosivo + super velocidade da corda por 4s!' },
+      power: { id: 'boot_turbo', name: 'Pisotear Gigante', icon: '🥾', desc: 'Botona gigante esmaga a quadra no impacto + super velocidade por 5s!' },
     },
     {
       id: 'bruxo',
@@ -48,7 +48,7 @@
       emoji: '🪄',
       stats: { speed: 70, power: 60, spin: 100, control: 80 },
       sprites: { portrait: './assets/sprites/bruxo_portrait.png' },
-      power: { id: 'wingardium_ghost', name: 'Feitiço Fantasma', icon: '🪄', desc: 'A bola some no ar e desvia em S mágico antes de quicar!' },
+      power: { id: 'wingardium_ghost', name: 'Vingarde Leve Ovo', icon: '🥚', desc: 'Levita um ovo arcano que some no ar, desvia em S e explode em fogo!' },
     },
     {
       id: 'peste',
@@ -60,7 +60,7 @@
       emoji: '☠️',
       stats: { speed: 50, power: 100, spin: 70, control: 60 },
       sprites: { portrait: './assets/sprites/peste_portrait.png' },
-      power: { id: 'plague_swarm', name: 'Enxame da Peste', icon: '☠️', desc: 'Bola sombria devastadora que arremessa e atordoa o rival!' },
+      power: { id: 'plague_swarm', name: 'Pena de Morte', icon: '⚡', desc: 'Invoca o raio sombrio da Peste que arremessa, eletrocuta e envenena!' },
     },
   ];
 
@@ -93,11 +93,11 @@
   };
 
   const CHARACTER_POWERS = {
-    sniper: { icon: '🎯', name: 'Tiro de AWP', desc: 'Disparo supersônico teleguiado no canto aberto da quadra!', kind: 'corner_seek' },
-    kalsa: { icon: '👖', name: 'Chicote de Cinto', desc: 'Curva ciano absurda 2.2x que entorta no ar!', kind: 'mega_curve' },
-    bota: { icon: '🥾', name: 'Pisão Turbo', desc: 'Golpe explosivo + super velocidade da corda por 4s!', kind: 'self_boost' },
-    bruxo: { icon: '🪄', name: 'Feitiço Fantasma', desc: 'A bola some no ar e desvia em S mágico antes de quicar!', kind: 'vanish' },
-    peste: { icon: '☠️', name: 'Enxame da Peste', desc: 'Bola sombria devastadora que arremessa e atordoa o rival!', kind: 'mega_knockback' },
+    sniper: { icon: '🚀', name: 'Bazuca Bullet Bill', desc: 'Dispara o Bullet Bill da bazuca no canto aberto e explode a quadra!', kind: 'corner_seek' },
+    kalsa: { icon: '👖', name: 'Gingado & Chicote', desc: 'Chicote de cinto + gingado neon com curva 2.2x e pista escorregadia!', kind: 'mega_curve' },
+    bota: { icon: '🥾', name: 'Pisotear Gigante', desc: 'Botona gigante esmaga a quadra no impacto + super velocidade por 5s!', kind: 'self_boost' },
+    bruxo: { icon: '🥚', name: 'Vingarde Leve Ovo', desc: 'Levita um ovo arcano que some no ar, desvia em S e explode em fogo!', kind: 'vanish' },
+    peste: { icon: '⚡', name: 'Pena de Morte', desc: 'Invoca o raio sombrio da Peste que arremessa, eletrocuta e envenena!', kind: 'mega_knockback' },
   };
 
   const COURT_SPEEDS = {
@@ -109,19 +109,15 @@
   };
 
   const FALLBACK_ACTIONS = [
-    { id: 'STICK_UP', label: 'Mover Cima', n64Label: 'Analógico ↑', hint: 'W / ↑ · Correr para frente' },
-    { id: 'STICK_DOWN', label: 'Mover Baixo', n64Label: 'Analógico ↓', hint: 'S / ↓ · Recuar para fundo' },
-    { id: 'STICK_LEFT', label: 'Mover Esquerda', n64Label: 'Analógico ←', hint: 'A / ← · Mover esquerda' },
-    { id: 'STICK_RIGHT', label: 'Mover Direita', n64Label: 'Analógico →', hint: 'D / → · Mover direita' },
-    { id: 'A', label: 'Topspin', n64Label: '✕ PS4', hint: 'H / Espaço · segure = mais força' },
-    { id: 'B', label: 'Slice', n64Label: '□ PS4', hint: 'J · segure = mais curva' },
-    { id: 'FLAT_SMASH', label: 'Flat / Smash', n64Label: '○ PS4', hint: 'K · bola rápida / smash' },
-    { id: 'CUP', label: 'Lob', n64Label: '△ PS4', hint: 'U · lob por cima' },
-    { id: 'CDOWN', label: 'Drop Shot', n64Label: 'R-Stick ↓', hint: 'O · deixadinha na rede' },
-    { id: 'R', label: '⚡ Especial (100%) / Defesa (50%+)', n64Label: 'R1 PS4', hint: 'L · golpe assinatura / defesa' },
-    { id: 'L', label: 'Drop Shot (L1)', n64Label: 'L1 PS4', hint: 'O / L1 no PS4' },
-    { id: 'Z', label: 'Mergulho', n64Label: 'L2 / R2 PS4', hint: 'Shift · mergulhar na bola' },
-    { id: 'START', label: 'Pausa', n64Label: 'Options', hint: 'Enter · menu' },
+    { id: 'STICK_UP', label: 'Mover Cima', n64Label: 'Analógico ↑', hint: 'W / ↑ · Correr para frente', core: true },
+    { id: 'STICK_DOWN', label: 'Mover Baixo', n64Label: 'Analógico ↓', hint: 'S / ↓ · Recuar / combo Drop', core: true },
+    { id: 'STICK_LEFT', label: 'Mover Esquerda', n64Label: 'Analógico ←', hint: 'A / ← · Mover esquerda', core: true },
+    { id: 'STICK_RIGHT', label: 'Mover Direita', n64Label: 'Analógico →', hint: 'D / → · Mover direita', core: true },
+    { id: 'A', label: 'Topspin', n64Label: '✕ PS4', hint: 'H / Espaço · segure = força; corra longe + toque = Mergulho', core: true },
+    { id: 'B', label: 'Slice / Drop', n64Label: '□ PS4', hint: 'J · segure p/ trás + J ou 2× toque = Drop', core: true },
+    { id: 'FLAT_SMASH', label: 'Smash / ⚡ Especial', n64Label: '○ PS4', hint: 'K · Smash ou ⚡ Especial automático em 100%', core: true },
+    { id: 'CUP', label: 'Lob / Drop', n64Label: '△ PS4', hint: 'U · Lob alto (segure p/ trás + U = Drop)', core: true },
+    { id: 'START', label: 'Pausa', n64Label: 'Options', hint: 'Enter · menu', core: true },
   ];
 
   const PAD_BTN_NAMES = {
@@ -167,17 +163,14 @@
     };
   }
 
-  let touchPowerMode = 'flat'; // 'flat' | 'defense' | 'power'
+  let touchPowerMode = 'flat'; // 'flat' | 'power'
   let lastRallyShown = 0;
 
   function resolveTouchActionMask(actionName) {
     const BTN = getCodecBtnBits();
-    if (actionName === 'power_or_flat') {
-      return (touchPowerMode === 'power' || touchPowerMode === 'defense')
-        ? BTN.R
-        : (BTN.A | BTN.B);
+    if (actionName === 'power_or_flat' || actionName === 'FLAT_SMASH') {
+      return (BTN.A | BTN.B);
     }
-    if (actionName === 'FLAT_SMASH') return (BTN.A | BTN.B);
     return BTN[actionName] || 0;
   }
 
@@ -928,11 +921,10 @@
       const charId = player.character || player.characterId || 'sniper';
       const ch = getChar(charId);
       const isReady = pct >= 100;
-      const isDefense = !isReady && pct >= 50;
 
       hud.classList.remove('hidden');
       hud.classList.toggle('is-ready', isReady);
-      hud.classList.toggle('is-defense', isDefense);
+      hud.classList.remove('is-defense');
 
       const portraitEl = $('power-hud-portrait');
       const fillEl = $('power-hud-fill');
@@ -949,7 +941,7 @@
       if (keyEl) {
         if (isReady) {
           const padConnected = Boolean(global.MT_Input && typeof global.MT_Input.getPadInfo === 'function' && global.MT_Input.getPadInfo().connected);
-          keyEl.textContent = padConnected ? 'R1' : 'L';
+          keyEl.textContent = padConnected ? '○' : 'K';
           keyEl.classList.remove('hidden');
         } else {
           keyEl.classList.add('hidden');
@@ -976,37 +968,17 @@
       return;
     }
 
-    const ball = matchState.ball;
-    const spActive = Boolean(matchState.starPoint && matchState.starPoint.active && matchState.starPoint.team === player.team);
-    const ballDist = ball ? Math.hypot(ball.x - player.x, ball.z - player.z) : 0;
-    const inDefense = Boolean(
-      matchState.phase === 'rally' &&
-      ball &&
-      ball.lastHitTeam !== player.team &&
-      ball.bounces < 2 &&
-      !spActive &&
-      (ballDist >= 2.3 && ballDist <= 8.0)
-    );
-
-    let nextMode = 'flat';
-    if (matchState.phase === 'rally' && pct >= 100) {
-      nextMode = 'power';
-    } else if (matchState.phase === 'rally' && pct >= 50 && inDefense) {
-      nextMode = 'defense';
-    }
+    const nextMode = (matchState.phase === 'rally' && pct >= 100) ? 'power' : 'flat';
     touchPowerMode = nextMode;
 
     if (btn) {
       btn.classList.toggle('is-power-ready', nextMode === 'power');
-      btn.classList.toggle('is-power-defense', nextMode === 'defense');
+      btn.classList.remove('is-power-defense');
     }
     if (mainLbl && subLbl) {
       if (nextMode === 'power') {
         mainLbl.textContent = '⚡';
-        subLbl.textContent = 'PODER';
-      } else if (nextMode === 'defense') {
-        mainLbl.textContent = '🛡️';
-        subLbl.textContent = 'DEFESA';
+        subLbl.textContent = 'ESPECIAL';
       } else {
         mainLbl.textContent = '★';
         subLbl.textContent = 'Smash';
@@ -1579,9 +1551,10 @@
     if (!tbody) return;
     tbody.textContent = '';
 
-    const actions = (global.MT_InputCodec && Array.isArray(global.MT_InputCodec.ACTION_LIST))
+    const rawActions = (global.MT_InputCodec && Array.isArray(global.MT_InputCodec.ACTION_LIST))
       ? global.MT_InputCodec.ACTION_LIST
       : FALLBACK_ACTIONS;
+    const actions = rawActions.filter((a) => a.core !== false);
     const keysMap = (bindings && bindings.keys) || {};
     const padMap = (bindings && bindings.padButtons) || {};
 
@@ -1960,6 +1933,7 @@
     $('btn-hud-settings')?.addEventListener('click', () => openDialog('dialog-settings'));
     $('btn-hud-controls')?.addEventListener('click', () => openDialog('dialog-controls'));
     $('btn-hud-chat')?.addEventListener('click', () => toggleHudChat());
+    $('btn-chat-hud-close')?.addEventListener('click', () => closeHudChat());
     $('btn-hud-lobbies')?.addEventListener('click', () => openDialog('dialog-lobbies'));
     $('btn-hud-fullscreen')?.addEventListener('click', () => {
       if (handlers.onToggleFullscreen) handlers.onToggleFullscreen();

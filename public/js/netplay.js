@@ -4,7 +4,7 @@
 
   const RECONNECT_MIN_MS = 500;
   const RECONNECT_MAX_MS = 15000;
-  const PING_INTERVAL_MS = 15000;
+  const PING_INTERVAL_MS = 5000;
 
   let callbacks = {};
   let ws = null;
@@ -302,12 +302,13 @@
 
   function sendLocalInput(state) {
     const slot = getMySlot();
-    if (slot < 1 || slot > 3) return;
-    if (!ws || ws.readyState !== WebSocket.OPEN) return;
-    if (ws.bufferedAmount > 4096) return; // drop stale input frames if socket backed up
+    if (slot < 1 || slot > 3) return null;
+    if (!ws || ws.readyState !== WebSocket.OPEN) return null;
+    if (ws.bufferedAmount > 4096) return null; // drop stale input frames if socket backed up
     localSeq = (localSeq + 1) & 0xffff;
     const frame = global.MT_InputCodec.encode(state, slot, localSeq);
     ws.send(frame);
+    return localSeq;
   }
 
   function sendSnapshot(snapshotObj) {

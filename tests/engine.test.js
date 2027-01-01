@@ -53,6 +53,9 @@ test('MT_Data exposes larger court dims, updated colors, and all 5 TBRB roosters
     assert.equal(ch.sprites.front, `./assets/sprites/${ch.id}_front.png`);
     assert.equal(ch.sprites.back, `./assets/sprites/${ch.id}_back.png`);
     assert.equal(ch.sprites.swing, `./assets/sprites/${ch.id}_swing.png`);
+    assert.equal(ch.sprites.run1, `./assets/sprites/${ch.id}_run1.png`);
+    assert.equal(ch.sprites.run2, `./assets/sprites/${ch.id}_run2.png`);
+    assert.equal(ch.sprites.dive, `./assets/sprites/${ch.id}_dive.png`);
     assert.equal(ch.sprites.portrait, `./assets/sprites/${ch.id}_portrait.png`);
     assert.ok(ch.tagline);
     assert.ok(ch.power && ch.power.id && ch.power.name && ch.power.icon && ch.power.color && ch.power.kind && ch.power.desc);
@@ -593,13 +596,13 @@ test('Snapshot serializeSnapshot & applySnapshot round-trips charge, holdingShot
   assert.equal(guestState.hazards[1].team, 1);
 });
 
-test('All shot types clear net, surface bounce physics differ per map, and Defensive Power Save triggers at >= 50 power', () => {
+test('All shot types clear net, Smash fires 100% Special, 50% defense is removed, and movement combos trigger Drop & Dive', () => {
   const shotCases = [
     { name: 'topspin', btn: BTN.A, aimY: -0.7, star: false },
     { name: 'slice', btn: BTN.B, aimY: -0.5, star: false },
     { name: 'flat', btn: BTN.A | BTN.B, aimY: -0.8, star: false },
     { name: 'lob', btn: BTN.CUP, aimY: -0.6, star: false, expectStar: true },
-    { name: 'drop', btn: BTN.CDOWN, aimY: 0.4, star: false },
+    { name: 'drop', btn: BTN.B, aimY: 0.85, star: false }, // Dynamic Combo: stick back + Slice = Drop!
     { name: 'smash', btn: BTN.A | BTN.B, aimY: -0.8, star: true },
   ];
 
@@ -647,8 +650,32 @@ test('All shot types clear net, surface bounce physics differ per map, and Defen
     assert.equal(crossedNet, true, `${sc.name} must cross into opponent court`);
   }
 
-  // Defensive Power Save at >= 50 power when ball is 4.5m away
-  const defSt = Engine.createMatchState({
+  // 1) Smash (BTN.A | BTN.B) at 100% power fires Signature Power Special automatically!
+  const smashPwrSt = Engine.createMatchState({
+    mode: 'singles',
+    courtId: 'shopping',
+    players: [
+      { slot: 0, character: 'sniper', isHuman: true },
+      { slot: 1, character: 'kalsa', isHuman: true },
+    ],
+  });
+  smashPwrSt.phase = 'rally';
+  smashPwrSt.players[0].power = 100;
+  smashPwrSt.players[0].x = 0;
+  smashPwrSt.players[0].z = 8.5;
+  smashPwrSt.ball.x = 0;
+  smashPwrSt.ball.y = 1.1;
+  smashPwrSt.ball.z = 8.2;
+  smashPwrSt.ball.lastHitTeam = 1;
+  smashPwrSt.ball.isServe = false;
+
+  Engine.step(smashPwrSt, { 0: { buttons: BTN.A | BTN.B, stickX: 0, stickY: -0.7 } }, Engine.FIXED_DT);
+  assert.equal(smashPwrSt.players[0].power, 0);
+  assert.equal(smashPwrSt.ball.powerId, 'awp_shot');
+  assert.ok(smashPwrSt.events.some((e) => e.type === 'power_shot' && e.powerId === 'awp_shot'));
+
+  // 2) 50% Defensive Power Save is REMOVED (power stays untouched)
+  const noDefSt = Engine.createMatchState({
     mode: 'singles',
     courtId: 'faroeste',
     players: [
@@ -656,24 +683,132 @@ test('All shot types clear net, surface bounce physics differ per map, and Defen
       { slot: 1, character: 'peste', isHuman: true },
     ],
   });
-  defSt.phase = 'rally';
-  defSt.players[0].power = 60;
-  defSt.players[0].x = -3.0;
-  defSt.players[0].z = 9.0;
-  defSt.ball.x = 2.0;
-  defSt.ball.y = 0.85;
-  defSt.ball.z = 8.5;
-  defSt.ball.vz = 6.0;
-  defSt.ball.lastHitTeam = 1;
-  defSt.ball.bounces = 1;
-  defSt.ball.isServe = false;
+  noDefSt.phase = 'rally';
+  noDefSt.players[0].power = 60;
+  noDefSt.players[0].x = -3.0;
+  noDefSt.players[0].z = 9.0;
+  noDefSt.ball.x = 2.0;
+  noDefSt.ball.y = 0.85;
+  noDefSt.ball.z = 8.5;
+  noDefSt.ball.vz = 6.0;
+  noDefSt.ball.lastHitTeam = 1;
+  noDefSt.ball.bounces = 1;
+  noDefSt.ball.isServe = false;
 
-  Engine.step(defSt, { 0: { buttons: BTN.R, stickX: 0, stickY: 0 } }, Engine.FIXED_DT);
-  assert.equal(defSt.players[0].power, 10);
-  assert.ok(defSt.events.some((e) => e.type === 'defensive_save' && e.slot === 0));
-  assert.equal(defSt.events.some((e) => e.type === 'call'), false, 'defensive_save must NOT emit call popup spam');
-  assert.equal(defSt.ball.lastHitTeam, 0);
-  assert.equal(defSt.ball.shot, 'lob');
+  Engine.step(noDefSt, { 0: { buttons: BTN.R, stickX: 0, stickY: 0 } }, Engine.FIXED_DT);
+  assert.equal(noDefSt.players[0].power, 60, '50% defensive power save must be removed');
+  assert.equal(noDefSt.events.some((e) => e.type === 'defensive_save'), false);
+
+  // 3) Dynamic Movement Combo Dive: moving toward a distant incoming ball + pressing attack triggers dive
+  const diveSt = Engine.createMatchState({
+    mode: 'singles',
+    courtId: 'shopping',
+    players: [
+      { slot: 0, character: 'kalsa', isHuman: true },
+      { slot: 1, character: 'peste', isHuman: true },
+    ],
+  });
+  diveSt.phase = 'rally';
+  diveSt.players[0].x = -2.5;
+  diveSt.players[0].z = 9.0;
+  diveSt.ball.x = 2.0; // 4.5m away (outside normal reach, inside combo dive zone)
+  diveSt.ball.y = 1.0;
+  diveSt.ball.z = 8.8;
+  diveSt.ball.vz = 4.0;
+  diveSt.ball.lastHitTeam = 1;
+  diveSt.ball.isServe = false;
+
+  Engine.step(diveSt, { 0: { buttons: BTN.A, stickX: 1, stickY: 0 } }, Engine.FIXED_DT);
+  assert.ok(diveSt.players[0].diveT > 0.3, 'moving toward distant ball + attack must trigger combo dive');
+  assert.ok(diveSt.events.some((e) => e.type === 'dive' && e.slot === 0));
+
+  // 4) Multiplayer Lag Compensation + Guest Safe Prediction
+  const lagSt = Engine.createMatchState({
+    mode: 'singles',
+    courtId: 'shopping',
+    players: [
+      { slot: 0, character: 'sniper', isHuman: true },
+      { slot: 1, character: 'bota', isHuman: true },
+    ],
+  });
+  lagSt.phase = 'rally';
+  lagSt.players[1].x = 0;
+  lagSt.players[1].z = -9.0;
+  lagSt.players[1].netLatencySec = 0.08; // ~160ms RTT guest
+  lagSt.ball.x = 0;
+  lagSt.ball.y = 1.1;
+  lagSt.ball.z = -9.2;
+  lagSt.ball.vx = 0;
+  lagSt.ball.vy = -0.2;
+  lagSt.ball.vz = -18.0;
+  lagSt.ball.lastHitTeam = 0;
+  lagSt.ball.isServe = false;
+
+  // Advance 4 ticks so ball flies past guest by ~1.2m while recording ballHistory, then guest presses hit!
+  for (let i = 0; i < 4; i++) {
+    Engine.step(lagSt, {}, Engine.FIXED_DT);
+  }
+  // Ball is now further away, yet lag compensation rewinds to when guest pressed!
+  lagSt.ball.z = -12.6;
+  Engine.step(lagSt, { 1: { buttons: BTN.A, stickX: 0, stickY: 0.7 } }, Engine.FIXED_DT);
+  assert.ok(lagSt.events.some((e) => e.type === 'hit' && e.slot === 1), 'lag-compensated guest hit must connect');
+
+  // Guest prediction must never locally award points before Host confirms
+  const predSt = Engine.createMatchState({
+    mode: 'singles',
+    courtId: 'shopping',
+    players: [
+      { slot: 0, character: 'sniper', isHuman: true },
+      { slot: 1, character: 'kalsa', isHuman: true },
+    ],
+  });
+  predSt.phase = 'rally';
+  predSt.ball.lastHitTeam = 0;
+  predSt.ball.bounces = 1;
+  predSt.ball.x = 0;
+  predSt.ball.y = 0.2;
+  predSt.ball.z = -5.0;
+  predSt.ball.vy = -5.0;
+  predSt.ball.isServe = false;
+  Engine.step(predSt, {}, Engine.FIXED_DT, { guestPredict: true, localSlot: 1 });
+  assert.equal(predSt.phase, 'rally', 'guestPredict must not locally transition to point_over');
+  assert.deepEqual(predSt.score.points, [0, 0]);
+
+  // 5) Over-aiming wide or deep at high charge genuinely sends the ball OUT of bounds!
+  const outWideSt = Engine.createMatchState({
+    mode: 'singles',
+    courtId: 'shopping',
+    players: [
+      { slot: 0, character: 'peste', isHuman: true },
+      { slot: 1, character: 'sniper', isHuman: true },
+    ],
+  });
+  outWideSt.phase = 'rally';
+  outWideSt.players[0].x = 0;
+  outWideSt.players[0].z = 9.0;
+  outWideSt.players[0].charge = 0.95;
+  outWideSt.players[0].holdingShot = true;
+  outWideSt.players[0].chargeType = 'flat';
+  outWideSt.ball.x = 0;
+  outWideSt.ball.y = 1.1;
+  outWideSt.ball.z = 8.6;
+  outWideSt.ball.lastHitTeam = 1;
+  outWideSt.ball.isServe = false;
+
+  // Release fully charged Flat aimed hard wide right -> must land OUT past singlesHalfW (4.70m)
+  Engine.step(outWideSt, { 0: { buttons: 0, stickX: 1.0, stickY: -0.2 } }, Engine.FIXED_DT);
+  assert.ok(outWideSt.ball.targetX > Data.COURT_DIMS.singlesHalfW + 0.35, `over-charged full-wide shot must target OUT (>5.05m), got ${outWideSt.ball.targetX}`);
+  outWideSt.hitstopT = 0;
+  let sawOut = false;
+  for (let i = 0; i < 180; i++) {
+    Engine.step(outWideSt, {}, Engine.FIXED_DT);
+    if (outWideSt.events.some((e) => e.type === 'out')) {
+      sawOut = true;
+      break;
+    }
+  }
+  assert.equal(sawOut, true, 'wide over-charged shot must bounce OUT and emit out event');
+  assert.equal(outWideSt.score.points[1], 1, 'opponent must win point on OUT');
 });
 
 test('Elemental court hazards slow opponents, decay by ttl, and power point emits power_point_replay with phaseTimer >= 2.4', () => {

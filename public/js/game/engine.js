@@ -127,6 +127,11 @@
       anim: 'idle',
       prevButtons: 0,
       holdShotTime: 0,
+      lastTapShot: null,
+      lastTapTimer: 0,
+      netLatencySec: 0,
+      renderOffX: 0,
+      renderOffZ: 0,
       ai: {
         serveWait: 0.65,
         shotChoice: 'topspin',
@@ -211,6 +216,10 @@
       p.knockbackVx = 0;
       p.knockbackVz = 0;
       p.holdShotTime = 0;
+      p.lastTapShot = null;
+      p.lastTapTimer = 0;
+      p.renderOffX = 0;
+      p.renderOffZ = 0;
       p.anim = 'idle';
       p.facing = p.team === 0 ? Math.PI : 0;
       p.ai.serveWait = state.difficulty === 'hard' ? 0.45 : 0.65;
@@ -264,6 +273,10 @@
     state.ball.serveTargetSide = -sideSign;
     state.ball.returnCount = 0;
     state.ball.hitNet = false;
+    state.ball.renderOffX = 0;
+    state.ball.renderOffY = 0;
+    state.ball.renderOffZ = 0;
+    if (Array.isArray(state.ballHistory)) state.ballHistory.length = 0;
     clearBallPowerState(state.ball);
   }
 
@@ -334,7 +347,11 @@
         hazardDur: 0,
         scurveFlipped: false,
         vanishStage: 0,
+        renderOffX: 0,
+        renderOffY: 0,
+        renderOffZ: 0,
       },
+      ballHistory: [],
       score: {
         points: [0, 0],
         games: [0, 0],
@@ -681,50 +698,66 @@
     };
   }
 
-  function computeShotTarget(state, player, shotId, aimX, aimY, charge) {
+  function computeShotTarget(state, player, shotId, aimX, aimY, charge, stretchRatio) {
     var halfW = state.mode === 'doubles' ? DIMS.doublesHalfW : DIMS.singlesHalfW;
     var oppSign = player.team === 0 ? -1 : 1;
     var control = Data.CHARACTERS[player.character].stats.control;
+    var controlNorm = clamp((control - 5) / 5, 0, 1); // 0.2 (Peste 6) .. 1.0 (Sniper 10)
     var ch = clamp(charge || 0, 0, 1);
+    var stretch = clamp(stretchRatio || 0, 0, 1); // 0 = centered hit, 1 = reaching/off-balance edge
 
     var effAimX = aimX;
     var effAimY = aimY;
     var aimMag = Math.hypot(aimX, aimY);
 
-    // Charged neutral shots still aim deeper/wider away from the nearest opponent
-    if (aimMag < 0.15) {
-      var nearestOpp = findNearestOpponent(state, player);
-      var openSide = (nearestOpp && nearestOpp.x >= 0) ? -1 : 1;
-      effAimX = openSide * (0.38 + ch * 0.28);
-      effAimY = (player.team === 0 ? -1 : 1) * (0.28 + ch * 0.42);
+    // No auto-corner aiming on neutral stick: neutral stick hits straight down the middle
+    if (aimMag < 0.12) {
+      effAimX = 0;
+      effAimY = 0;
     }
 
     var depthBias = player.team === 0 ? -effAimY : effAimY; // +1 = deep, -1 = short
-    var sharpness = 0.86 + ch * 0.14;
-    var maxSafeX = halfW - 0.30;
-    var targetX = effAimX * maxSafeX * sharpness;
 
-    if (Math.abs(effAimX) > 0.97 && ch > 0.94 && control <= 4) {
-      targetX = Math.sign(effAimX) * (halfW + 0.18);
+    // Risk/reward lateral spread: pushing full angle + high charge or off-balance can sail WIDE OUT!
+    var errorFactor = (1.18 - controlNorm * 0.42); // lower control = more overshoot risk
+    var wideSpread = 0.88 + ch * 0.28 + stretch * 0.14;
+    if (shotId === 'flat' || shotId === 'smash') wideSpread += 0.08;
+    var targetX = effAimX * halfW * wideSpread;
+
+    if (Math.abs(effAimX) > 0.78 && (ch > 0.48 || stretch > 0.65)) {
+      var excessX = Math.max(0, Math.abs(effAimX) - 0.78) / 0.22;
+      var powerPush = Math.max(0, ch - 0.40) * 1.15 + Math.max(0, stretch - 0.55) * 0.85;
+      targetX += Math.sign(effAimX) * excessX * powerPush * 1.25 * errorFactor;
     }
 
+    // Risk/reward depth: holding deep + high charge / flat / smash / lob can sail LONG OUT past halfL (13.4m)!
     var targetZ;
     if (shotId === 'drop') {
-      targetZ = oppSign * (2.85 - ch * 0.25 + depthBias * 0.80);
+      targetZ = oppSign * clamp(3.05 - ch * 0.35 + depthBias * 1.25, 1.35, 5.4);
     } else if (shotId === 'lob') {
-      targetZ = oppSign * (10.05 + ch * 0.60 + depthBias * 1.50);
-    } else if (shotId === 'smash') {
-      targetZ = oppSign * (8.10 + depthBias * 2.65);
-    } else {
-      targetZ = oppSign * (8.20 + ch * 1.05 + depthBias * 2.75);
-      if (depthBias > 0.97 && ch > 0.95 && control <= 4) {
-        targetZ = oppSign * (DIMS.halfL + 0.22);
+      var lobDepth = 10.20 + ch * 1.65 + depthBias * 2.55;
+      if (depthBias > 0.65 && ch > 0.50) {
+        lobDepth += (depthBias - 0.65) * (ch - 0.45) * 3.8 * errorFactor;
       }
+      targetZ = oppSign * lobDepth;
+    } else if (shotId === 'smash') {
+      var smashDepth = 8.40 + ch * 1.85 + depthBias * 3.85;
+      if (depthBias > 0.65) {
+        smashDepth += (depthBias - 0.65) * 3.2 * errorFactor;
+      }
+      targetZ = oppSign * smashDepth;
+    } else {
+      var shotDepthBonus = shotId === 'flat' ? 0.85 : (shotId === 'slice' ? -0.45 : 0.25);
+      var rallyDepth = 8.55 + shotDepthBonus + ch * 2.05 + depthBias * 3.35 + stretch * 0.65;
+      if (depthBias > 0.68 && (ch > 0.48 || shotId === 'flat')) {
+        rallyDepth += (depthBias - 0.68) * (0.45 + ch) * 3.1 * errorFactor;
+      }
+      targetZ = oppSign * rallyDepth;
     }
 
     return {
-      x: clamp(targetX, -(DIMS.boundX - 0.5), DIMS.boundX - 0.5),
-      z: clamp(targetZ, -(DIMS.boundZ - 0.8), DIMS.boundZ - 0.8),
+      x: clamp(targetX, -(DIMS.boundX - 0.35), DIMS.boundX - 0.35),
+      z: clamp(targetZ, -(DIMS.boundZ - 0.45), DIMS.boundZ - 0.45),
     };
   }
 
@@ -1331,9 +1364,9 @@
         }
         if (oppCount > 0) oppMeanX /= oppCount;
 
-        var aimMag = isHard ? 0.90 : 0.70;
+        var aimMag = isHard ? 0.78 : 0.62;
         var aimDirX = oppMeanX >= 0 ? -aimMag : aimMag;
-        var aimDirY = team === 0 ? -0.72 : 0.72;
+        var aimDirY = team === 0 ? -0.58 : 0.58;
 
         if (player.power >= 100) {
           player.ai.shotChoice = 'power';
@@ -1359,7 +1392,7 @@
       var shouldHold = (isHard && distToDest < 0.75 && ballDist < 5.8) || ballDist <= reachR + 0.25;
       if (shouldHold) {
         if (player.power >= 100 && ballDist <= reachR + 0.35) {
-          buttons |= BTN.R;
+          buttons |= (BTN.A | BTN.B);
         } else if (player.ai.shotChoice === 'flat') buttons |= (BTN.A | BTN.B);
         else if (player.ai.shotChoice === 'lob') buttons |= BTN.CUP;
         else if (player.ai.shotChoice === 'drop') buttons |= BTN.CDOWN;
@@ -1370,10 +1403,8 @@
           stickX = player.ai.aimX;
           stickY = player.ai.aimY;
         }
-      } else if (isHard && player.power >= 50 && ballDist >= 2.6 && ballDist <= 6.8 && ball.bounces === 1 && ball.vy < 0 && ball.y < 1.0) {
-        buttons |= BTN.R;
-      } else if (ballDist > reachR + 1.4 && ball.bounces === 1 && ball.vy < 0 && ball.y < 0.85 && isHard) {
-        buttons |= BTN.Z;
+      } else if (ballDist > reachR + 1.4 && ballDist <= reachR + 4.2 && ball.bounces === 1 && ball.vy < 0 && ball.y < 0.85 && isHard) {
+        buttons |= BTN.A;
       }
     }
 
@@ -1430,7 +1461,7 @@
       player.anim = 'dive';
     } else {
       var isCharging = Boolean(player.holdingShot) || player.charge > 0;
-      var moveMult = (isCharging ? 0.68 : 1.0) * statusSpeedMult * hzFx.speedMult;
+      var moveMult = (isCharging ? 0.46 : 1.0) * statusSpeedMult * hzFx.speedMult;
       var targetVx = input.stickX * maxSpeed * moveMult;
       var targetVz = input.stickY * maxSpeed * moveMult;
       var accel = hzFx.onIce
@@ -1448,25 +1479,17 @@
         player.z += Math.cos(state.tick * 0.65 + player.slot * 1.7) * 1.8 * dt;
       }
 
-      // Magnet Assist: smooth auto-glide toward approaching ball while charging/buffering or idle
+      // Minimal micro step-in ONLY while actively charging/buffering very close to the ball (no idle auto-chase!)
       var ball = state.ball;
       if (player.isHuman && state.phase === 'rally' && ball.lastHitTeam !== player.team && ball.bounces < 2) {
         var ballDist = Math.hypot(ball.x - player.x, ball.z - player.z);
-        var tgtDist = Math.hypot(ball.targetX - player.x, ball.targetZ - player.z);
-        var stickIdle = Math.hypot(input.stickX, input.stickY) < 0.20;
-        var assistActive = isCharging || player.swingBufferT > 0 || (stickIdle && tgtDist < 3.6);
-        if (assistActive && (ballDist < 5.0 || tgtDist < 5.0)) {
-          var ix = ballDist < 2.6 ? ball.x : ball.targetX;
-          var iz = ballDist < 2.6 ? ball.z : ball.targetZ;
-          iz = player.team === 0 ? clamp(iz, 0.8, DIMS.boundZ - 0.5) : clamp(iz, -(DIMS.boundZ - 0.5), -0.8);
-          var mdx = ix - player.x;
-          var mdz = iz - player.z;
-          var mDist = Math.hypot(mdx, mdz);
-          if (mDist > 0.42) {
-            var magStep = Math.min(mDist - 0.38, 5.3 * statusSpeedMult * hzFx.speedMult * dt);
-            player.x += (mdx / mDist) * magStep;
-            player.z += (mdz / mDist) * magStep;
-          }
+        var assistActive = isCharging || player.swingBufferT > 0;
+        if (assistActive && ballDist < 1.95 && ballDist > 0.52) {
+          var mdx = ball.x - player.x;
+          var mdz = ball.z - player.z;
+          var magStep = Math.min(ballDist - 0.50, 1.55 * statusSpeedMult * hzFx.speedMult * dt);
+          player.x += (mdx / ballDist) * magStep;
+          player.z += (mdz / ballDist) * magStep;
         }
       }
 
@@ -1509,7 +1532,7 @@
     player.facing = player.team === 0 ? Math.PI : 0;
   }
 
-  function executePlayerStrike(state, player, chosenShot, useCharge, input, isDiveReturn, spActive) {
+  function executePlayerStrike(state, player, chosenShot, useCharge, input, isDiveReturn, spActive, stretchRatio) {
     var ball = state.ball;
     applyBallImpactToHitter(state, player);
 
@@ -1526,7 +1549,15 @@
       chosenShot = 'lob';
     }
 
-    var target = computeShotTarget(state, player, chosenShot, input.stickX, input.stickY, useCharge);
+    // Dynamic Movement Combo: pulling stick backward (away from net) + Slice or Lob -> Drop Shot!
+    if (!isDiveReturn && !isSmash && (chosenShot === 'slice' || chosenShot === 'lob')) {
+      var backBias = player.team === 0 ? input.stickY : -input.stickY;
+      if (backBias >= 0.55) {
+        chosenShot = 'drop';
+      }
+    }
+
+    var target = computeShotTarget(state, player, chosenShot, input.stickX, input.stickY, useCharge, stretchRatio);
     launchBallToTarget(state, player, chosenShot, target.x, target.z, {
       charge: isSmash ? 1.0 : useCharge,
       isSmash: isSmash,
@@ -1545,6 +1576,24 @@
     player.anim = 'swing';
   }
 
+  function checkLagCompensatedHit(state, player, reachRadius, maxHitY) {
+    var hist = state.ballHistory;
+    if (!Array.isArray(hist) || hist.length === 0) return false;
+    var lat = clamp(Number(player.netLatencySec) || 0, 0, 0.15);
+    if (lat <= 0.015) return false;
+    var rewindMax = clamp(Math.round(lat / FIXED_DT) + 1, 1, Math.min(10, hist.length));
+    for (var i = hist.length - 1; i >= Math.max(0, hist.length - rewindMax); i--) {
+      var hb = hist[i];
+      if (!hb || hb.lastHitTeam === player.team || hb.bounces >= 2) continue;
+      var onSide = player.team === 0 ? (hb.z >= -0.75) : (hb.z <= 0.75);
+      if (!onSide || hb.y > maxHitY) continue;
+      if (Math.hypot(hb.x - player.x, hb.z - player.z) <= reachRadius + 0.38) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function stepRallyPlayerActions(state, player, input, dt) {
     var ball = state.ball;
     var buttons = input.buttons;
@@ -1556,6 +1605,25 @@
     var powerBtnPressed = hasPowerButton(pressed);
     var wasHoldingShot = Boolean(player.holdingShot);
 
+    if (player.lastTapTimer > 0) {
+      player.lastTapTimer = Math.max(0, player.lastTapTimer - dt);
+      if (player.lastTapTimer <= 0) player.lastTapShot = null;
+    }
+
+    var isDoubleTapSlice = false;
+    var isDoubleTapAttack = false;
+    if (shotPressed) {
+      if (player.lastTapTimer > 0 && player.lastTapShot === shotPressed) {
+        isDoubleTapAttack = true;
+        if (shotPressed === 'slice') isDoubleTapSlice = true;
+        player.lastTapTimer = 0;
+        player.lastTapShot = null;
+      } else {
+        player.lastTapShot = shotPressed;
+        player.lastTapTimer = 0.28;
+      }
+    }
+
     if (player.swingBufferT > 0) {
       player.swingBufferT = Math.max(0, player.swingBufferT - dt);
       if (player.swingBufferT <= 0) {
@@ -1565,83 +1633,73 @@
     }
 
     var stats = Data.CHARACTERS[player.character].stats;
-    var baseReach = player.isHuman ? (1.95 + stats.reach * 0.11) : (1.55 + stats.reach * 0.085);
-    var reachRadius = baseReach + (player.diveT > 0.08 ? 0.90 : 0);
+    var baseReach = player.isHuman ? (1.45 + stats.reach * 0.085) : (1.42 + stats.reach * 0.08);
+    var reachRadius = baseReach + (player.diveT > 0.06 ? 0.95 : 0);
     var onMySide = player.team === 0 ? (ball.z >= -0.75) : (ball.z <= 0.75);
     var spActive = state.starPoint && state.starPoint.active && state.starPoint.team === player.team;
     var maxHitY = spActive ? 3.55 : 3.15;
     var distXZ = Math.hypot(ball.x - player.x, ball.z - player.z);
     var headingToMe = ball.lastHitTeam !== player.team && ball.bounces < 2;
+    var netBufBonus = player.isHuman ? clamp(Number(player.netLatencySec) || 0, 0, 0.16) : 0;
 
-    var canHit = headingToMe
+    var directHit = headingToMe
       && onMySide
       && ball.y <= maxHitY
       && distXZ <= reachRadius
       && player.swingCooldown <= 0;
 
-    // Defensive Power Save (>= 50 power, ball heading to player's half at dist 2.3..8.5m)
-    var wantsDefSave = player.power >= 50
-      && headingToMe
-      && (onMySide || (player.team === 0 ? ball.vz > 0 : ball.vz < 0))
+    var lagCompHit = !directHit
+      && player.isHuman
       && player.swingCooldown <= 0
-      && !canHit
-      && distXZ >= 2.3 && distXZ <= 8.5
-      && ((powerBtnPressed && !(player.power >= 100 && distXZ <= reachRadius + 1.4)) || (pressed & BTN.Z) !== 0);
+      && headingToMe
+      && checkLagCompensatedHit(state, player, reachRadius, maxHitY);
 
-    if (wantsDefSave) {
-      player.power = Math.max(0, player.power - 50);
-      var saveX = clamp(ball.x, -DIMS.boundX + 0.5, DIMS.boundX - 0.5);
-      var saveZ = player.team === 0
-        ? clamp(ball.z, 0.85, DIMS.boundZ - 0.5)
-        : clamp(ball.z, -(DIMS.boundZ - 0.5), -0.85);
-      player.x = saveX;
-      player.z = saveZ;
-      player.diveT = 0.25;
-      player.swingT = 0.36;
-      player.swingType = 'lob';
-      player.swingCooldown = 0.32;
-      player.charge = 0;
-      player.holdingShot = false;
-      player.holdShotTime = 0;
-      player.swingBufferT = 0;
-      player.bufferedShot = null;
-      player.bufferedCharge = 0;
-      player.anim = 'dive';
+    var canHit = directHit || lagCompHit;
 
-      applyBallImpactToHitter(state, player);
-      var saveTarget = computeShotTarget(state, player, 'lob', input.stickX, input.stickY, 0.2);
-      launchBallToTarget(state, player, 'lob', saveTarget.x, saveTarget.z, {
-        charge: 0.2,
-        isDiveReturn: true,
-        isDefensiveSave: true,
-      });
+    // Dynamic Movement Combo Dive / Lunge:
+    // Moving toward a distant incoming ball + pressing any attack button (or double-tapping attack, or optional Z)
+    var stickMag = Math.hypot(input.stickX, input.stickY);
+    var toBallX = ball.x - player.x;
+    var toBallZ = ball.z - player.z;
+    var toBallLen = Math.hypot(toBallX, toBallZ) || 1;
+    var moveTowardBall = stickMag >= 0.30
+      && ((input.stickX * toBallX + input.stickY * toBallZ) / (stickMag * toBallLen)) >= 0.15;
+    var ballApproachingZone = headingToMe
+      && (onMySide || (player.team === 0 ? ball.vz > 0 : ball.vz < 0))
+      && distXZ > reachRadius * 0.95
+      && distXZ <= reachRadius + 4.8
+      && ball.y <= 2.35;
 
-      state.events.push({ type: 'defensive_save', slot: player.slot, x: r2(player.x), z: r2(player.z) });
-      return;
-    }
+    var comboDive = !canHit
+      && ballApproachingZone
+      && Boolean(shotPressed)
+      && (moveTowardBall || isDoubleTapAttack);
 
-    // Normal Dive / Lunge (Z)
-    if ((pressed & BTN.Z) !== 0 && player.diveT <= 0 && player.diveCooldown <= 0) {
+    if (((pressed & BTN.Z) !== 0 || comboDive) && player.diveT <= 0 && player.diveCooldown <= 0) {
       var dx = ball.x - player.x;
       var dz = ball.z - player.z;
       var dLen = Math.hypot(dx, dz);
       var dirX = dLen > 0.1 ? dx / dLen : input.stickX;
       var dirZ = dLen > 0.1 ? dz / dLen : input.stickY;
       var dirLen = Math.hypot(dirX, dirZ) || 1;
-      player.vx = (dirX / dirLen) * 14.8;
-      player.vz = (dirZ / dirLen) * 14.8;
+      player.vx = (dirX / dirLen) * 15.2;
+      player.vz = (dirZ / dirLen) * 15.2;
       player.diveT = 0.45;
-      player.diveCooldown = 0.65;
+      player.diveCooldown = 0.62;
       player.charge = 0;
       player.holdingShot = false;
       player.holdShotTime = 0;
       player.anim = 'dive';
       state.events.push({ type: 'dive', slot: player.slot });
+      return;
     }
 
-    // Buffer Power button taps when ball is approaching
-    if (headingToMe && player.swingCooldown <= 0 && powerBtnPressed && player.power >= 100) {
-      player.swingBufferT = 0.34;
+    // Smash (Flat/Smash = BTN.A|BTN.B) automatically fires Signature Power Special when gauge is 100%!
+    var smashTriggersPower = player.power >= 100 && (shotBtn === 'flat' || shotPressed === 'flat');
+
+    // Buffer Power button or Smash-at-100% taps when ball is approaching
+    if (headingToMe && player.swingCooldown <= 0 && player.power >= 100 && (powerBtnPressed || shotPressed === 'flat')) {
+      player.swingBufferT = 0.34 + netBufBonus;
       player.bufferedShot = 'power';
       player.bufferedCharge = 1.0;
     }
@@ -1650,7 +1708,7 @@
     if (shotBtn && player.diveT <= 0 && player.swingCooldown <= 0) {
       var prevCharge = player.charge;
       player.holdingShot = true;
-      player.chargeType = shotBtn;
+      player.chargeType = isDoubleTapSlice ? 'drop' : shotBtn;
       player.charge = clamp(player.charge + dt / CHARGE_FILL_DUR, 0, 1);
       player.holdShotTime += dt;
       if (prevCharge < CHARGE_READY_THRESHOLD && player.charge >= CHARGE_READY_THRESHOLD) {
@@ -1660,13 +1718,14 @@
       player.holdingShot = false;
     }
 
-    var wantsPowerStrike = player.power >= 100 && (powerBtnHeld || powerBtnPressed || player.bufferedShot === 'power');
+    var wantsPowerStrike = player.power >= 100
+      && (powerBtnHeld || powerBtnPressed || smashTriggersPower || player.bufferedShot === 'power');
     var releasedShot = !shotBtn && wasHoldingShot;
     var autoSweetSpot = Boolean(shotBtn) && distXZ <= reachRadius * 0.78 && player.holdShotTime >= 0.20;
     var pointBlankTap = Boolean(shotPressed) && distXZ <= 0.65;
     var passingBall = Boolean(shotBtn) && distXZ > reachRadius * 0.55
       && (((ball.x - player.x) * ball.vx + (ball.z - player.z) * ball.vz) > 0);
-    var bufferedOrDive = (player.swingBufferT > 0) || (player.diveT > 0.08) || (player.swingT > 0.16);
+    var bufferedOrDive = (player.swingBufferT > 0) || (player.diveT > 0.06) || (player.swingT > 0.16);
 
     var wantsStrike = wantsPowerStrike
       || releasedShot
@@ -1692,20 +1751,23 @@
         return;
       }
 
-      var isDiveReturn = player.diveT > 0.08;
-      var chosenShot = shotBtn || player.bufferedShot || player.chargeType || player.swingType || 'topspin';
+      var isDiveReturn = player.diveT > 0.06;
+      var chosenShot = isDoubleTapSlice
+        ? 'drop'
+        : (shotBtn || player.bufferedShot || player.chargeType || player.swingType || 'topspin');
       if (chosenShot === 'power') chosenShot = 'topspin';
 
       var rawCharge = Math.max(player.charge, player.bufferedCharge || 0);
       var useCharge = (releasedShot || pointBlankTap) && rawCharge < 0.08 ? 0.10 : rawCharge;
+      var stretchRatio = clamp((distXZ - baseReach * 0.55) / Math.max(0.4, reachRadius - baseReach * 0.55), 0, 1);
 
-      executePlayerStrike(state, player, chosenShot, useCharge, input, isDiveReturn, spActive);
+      executePlayerStrike(state, player, chosenShot, useCharge, input, isDiveReturn, spActive, stretchRatio);
     } else if (releasedShot && !powerBtnHeld) {
       // Released before ball entered strike zone: buffer swing with accumulated charge!
       var releasedCharge = Math.max(0.08, player.charge);
       var releasedShotType = player.chargeType || 'topspin';
-      if (headingToMe && distXZ <= reachRadius + 4.5) {
-        player.swingBufferT = 0.34;
+      if (headingToMe && distXZ <= reachRadius + 4.8) {
+        player.swingBufferT = 0.34 + netBufBonus;
         player.bufferedShot = releasedShotType;
         player.bufferedCharge = releasedCharge;
         player.charge = 0;
@@ -1721,11 +1783,23 @@
     }
   }
 
-  function stepBallPhysics(state, dt) {
+  function stepBallPhysics(state, dt, guestPredict) {
     var ball = state.ball;
     var court = Data.COURTS[state.courtId];
     var shot = Data.SHOT_TYPES[ball.shot] || Data.SHOT_TYPES.topspin;
     var drag = (court.physics && typeof court.physics.airDrag === 'number') ? court.physics.airDrag : 0.14;
+
+    if (!guestPredict) {
+      if (!Array.isArray(state.ballHistory)) state.ballHistory = [];
+      state.ballHistory.push({
+        x: ball.x,
+        y: ball.y,
+        z: ball.z,
+        bounces: ball.bounces,
+        lastHitTeam: ball.lastHitTeam,
+      });
+      if (state.ballHistory.length > 12) state.ballHistory.shift();
+    }
 
     var prevX = ball.x;
     var prevY = ball.y;
@@ -1815,12 +1889,14 @@
             ball.z = Math.sign(prevZ || (ball.lastHitTeam === 0 ? 1 : -1)) * (BALL_R + 0.06);
             ball.hitNet = true;
 
-            if (ball.isServe) {
-              triggerServeFault(state);
-              return;
-            } else {
-              awardPoint(state, 1 - ball.lastHitTeam);
-              return;
+            if (!guestPredict) {
+              if (ball.isServe) {
+                triggerServeFault(state);
+                return;
+              } else {
+                awardPoint(state, 1 - ball.lastHitTeam);
+                return;
+              }
             }
           }
         }
@@ -1844,10 +1920,12 @@
       if (ball.bounces === 1) {
         var bouncedOwnSide = (ball.lastHitTeam === 0 && ball.z > 0) || (ball.lastHitTeam === 1 && ball.z < 0);
         if (bouncedOwnSide) {
-          if (ball.isServe) {
-            triggerServeFault(state);
-          } else {
-            awardPoint(state, 1 - ball.lastHitTeam);
+          if (!guestPredict) {
+            if (ball.isServe) {
+              triggerServeFault(state);
+            } else {
+              awardPoint(state, 1 - ball.lastHitTeam);
+            }
           }
           return;
         }
@@ -1861,7 +1939,7 @@
             && (ball.x * ball.serveTargetSide >= -0.14);
 
           if (!(inZ && inX)) {
-            triggerServeFault(state);
+            if (!guestPredict) triggerServeFault(state);
             return;
           }
           ball.isServe = false;
@@ -1869,12 +1947,15 @@
           var halfW = state.mode === 'doubles' ? DIMS.doublesHalfW : DIMS.singlesHalfW;
           var inBounds = Math.abs(ball.x) <= halfW + 0.15 && Math.abs(ball.z) <= DIMS.halfL + 0.15;
           if (!inBounds) {
-            awardPoint(state, 1 - ball.lastHitTeam);
+            if (!guestPredict) {
+              state.events.push({ type: 'out', x: r2(ball.x), z: r2(ball.z), team: ball.lastHitTeam });
+              awardPoint(state, 1 - ball.lastHitTeam);
+            }
             return;
           }
         }
 
-        if (ball.hazardKind) {
+        if (ball.hazardKind && !guestPredict) {
           spawnHazard(state, {
             x: ball.x,
             z: ball.z,
@@ -1889,7 +1970,7 @@
       }
 
       if (ball.bounces >= 2) {
-        awardPoint(state, ball.lastHitTeam);
+        if (!guestPredict) awardPoint(state, ball.lastHitTeam);
         return;
       }
 
@@ -1933,7 +2014,7 @@
     }
 
     // Out-of-arena bounds safety
-    if (Math.abs(ball.x) > DIMS.boundX + 2.5 || Math.abs(ball.z) > DIMS.boundZ + 2.5) {
+    if (!guestPredict && (Math.abs(ball.x) > DIMS.boundX + 2.5 || Math.abs(ball.z) > DIMS.boundZ + 2.5)) {
       if (ball.bounces === 0) {
         if (ball.isServe) {
           triggerServeFault(state);
@@ -1946,8 +2027,10 @@
     }
   }
 
-  function step(state, inputsBySlot, dt) {
+  function step(state, inputsBySlot, dt, stepOpts) {
     var stepDt = typeof dt === 'number' && dt > 0 ? dt : FIXED_DT;
+    var guestPredict = Boolean(stepOpts && stepOpts.guestPredict);
+    var localSlot = (stepOpts && typeof stepOpts.localSlot === 'number') ? stepOpts.localSlot : -1;
     state.events = [];
     state.tick += 1;
 
@@ -1956,9 +2039,11 @@
     }
 
     if (state.phase === 'point_over') {
-      state.phaseTimer -= stepDt;
-      if (state.phaseTimer <= 0) {
-        positionPlayersForServe(state);
+      if (!guestPredict) {
+        state.phaseTimer -= stepDt;
+        if (state.phaseTimer <= 0) {
+          positionPlayersForServe(state);
+        }
       }
       return state;
     }
@@ -1985,6 +2070,8 @@
       if (!p.active) continue;
       if (p.isHuman) {
         normInputs[s] = normalizeInput(rawInputs[s]);
+      } else if (guestPredict) {
+        normInputs[s] = { buttons: 0, stickX: 0, stickY: 0 };
       } else {
         normInputs[s] = computeAiInput(state, p, simDt);
       }
@@ -1993,6 +2080,16 @@
     for (var i = 0; i < 4; i++) {
       var pl = state.players[i];
       if (!pl.active) continue;
+      if (guestPredict && i !== localSlot) {
+        // Remote players extrapolate smoothly using last known velocity between Host snapshots
+        pl.x = clamp(pl.x + pl.vx * simDt * 0.55, -DIMS.boundX, DIMS.boundX);
+        pl.z = pl.team === 0
+          ? clamp(pl.z + pl.vz * simDt * 0.55, 0.65, DIMS.boundZ)
+          : clamp(pl.z + pl.vz * simDt * 0.55, -DIMS.boundZ, -0.65);
+        if (pl.swingT > 0) pl.swingT = Math.max(0, pl.swingT - simDt);
+        if (pl.diveT > 0) pl.diveT = Math.max(0, pl.diveT - simDt);
+        continue;
+      }
       stepPlayerMovement(state, pl, normInputs[i], simDt);
     }
 
@@ -2006,7 +2103,7 @@
       state.ball.y = 1.05;
       state.ball.z = srv.z - 0.25 * ctxR.teamSign;
 
-      if (hasAnyShotButton(srvPressed)) {
+      if ((!guestPredict || srv.slot === localSlot) && hasAnyShotButton(srvPressed)) {
         state.phase = 'serve_toss';
         state.serveGauge = 0;
         state.serveTossTime = 0;
@@ -2027,9 +2124,9 @@
       state.serveGauge = clamp(state.serveTossTime / SERVE_GAUGE_DUR, 0, 1);
 
       var shotChoice = decodeShotFromButtons(srvTPressed) || (hasPowerButton(srvTPressed) ? 'topspin' : null);
-      if (shotChoice && state.serveTossTime >= 0.08) {
+      if ((!guestPredict || srvT.slot === localSlot) && shotChoice && state.serveTossTime >= 0.08) {
         executeServeStrike(state, srvT, shotChoice, srvTIn.stickX, srvTIn.stickY);
-      } else if (state.ball.y <= 1.10 && state.ball.vy < 0) {
+      } else if (!guestPredict && state.ball.y <= 1.10 && state.ball.vy < 0) {
         state.phase = 'serve_ready';
         state.serveGauge = 0;
         state.serveTossTime = 0;
@@ -2040,9 +2137,10 @@
       for (var k = 0; k < 4; k++) {
         var rp = state.players[k];
         if (!rp.active) continue;
+        if (guestPredict && k !== localSlot) continue;
         stepRallyPlayerActions(state, rp, normInputs[k], simDt);
       }
-      stepBallPhysics(state, simDt);
+      stepBallPhysics(state, simDt, guestPredict);
     }
 
     for (var m = 0; m < 4; m++) {
@@ -2054,7 +2152,7 @@
     return state;
   }
 
-  function serializeSnapshot(state) {
+  function serializeSnapshot(state, extraOpts) {
     var b = state.ball;
     var sc = state.score;
     var players = [];
@@ -2076,7 +2174,7 @@
       ]);
     }
 
-    return {
+    var snap = {
       t: state.tick,
       ph: state.phase,
       pt: r2(state.phaseTimer),
@@ -2122,12 +2220,25 @@
             ];
           })
         : [],
-      ev: Array.isArray(state.events) ? state.events.slice() : [],
+      ev: (extraOpts && Array.isArray(extraOpts.events))
+        ? extraOpts.events.slice()
+        : (Array.isArray(state.events) ? state.events.slice() : []),
     };
+
+    if (extraOpts && Array.isArray(extraOpts.ackSeqs)) {
+      snap.ak = extraOpts.ackSeqs.slice(0, 4);
+    }
+    return snap;
   }
 
-  function applySnapshot(localState, snap, localSlot) {
+  function applySnapshot(localState, snap, localSlot, netOpts) {
     if (!localState || !snap) return localState;
+
+    var prevPhase = localState.phase;
+    var rttSec = (netOpts && typeof netOpts.rttMs === 'number')
+      ? clamp(netOpts.rttMs * 0.001, 0, 0.25)
+      : 0;
+    var pendingInputs = (netOpts && Array.isArray(netOpts.pendingInputs)) ? netOpts.pendingInputs : null;
 
     localState.tick = snap.t;
     localState.phase = snap.ph;
@@ -2142,12 +2253,32 @@
     if (Array.isArray(snap.b) && snap.b.length >= 12) {
       var sb = snap.b;
       var lb = localState.ball;
-      lb.x = sb[0];
-      lb.y = sb[1];
-      lb.z = sb[2];
-      lb.vx = sb[3];
-      lb.vy = sb[4];
-      lb.vz = sb[5];
+      var oldVisX = lb.x + (lb.renderOffX || 0);
+      var oldVisY = lb.y + (lb.renderOffY || 0);
+      var oldVisZ = lb.z + (lb.renderOffZ || 0);
+      var prevHitTeam = lb.lastHitTeam;
+
+      var newBx = sb[0];
+      var newBy = sb[1];
+      var newBz = sb[2];
+      var newVx = sb[3];
+      var newVy = sb[4];
+      var newVz = sb[5];
+
+      // Gently extrapolate rally ball forward by half-RTT so Guest perceives ball closer to Host now
+      if (snap.ph === 'rally' && rttSec > 0.012 && (localState.hitstopT || 0) <= 0) {
+        var lead = Math.min(0.055, rttSec * 0.45);
+        newBx = clamp(newBx + newVx * lead, -DIMS.boundX - 1, DIMS.boundX + 1);
+        newBz = clamp(newBz + newVz * lead, -DIMS.boundZ - 1, DIMS.boundZ + 1);
+        newBy = Math.max(BALL_R, newBy + newVy * lead - 0.5 * GRAVITY * lead * lead);
+      }
+
+      lb.x = newBx;
+      lb.y = newBy;
+      lb.z = newBz;
+      lb.vx = newVx;
+      lb.vy = newVy;
+      lb.vz = newVz;
       lb.spinX = sb[6];
       lb.spinY = sb[7];
       lb.shot = sb[8];
@@ -2165,6 +2296,17 @@
         lb.powerColor = sb[17] || null;
       }
       lb.speedKmh = sb.length >= 19 ? (sb[18] || 0) : 0;
+
+      var ballJump = Math.hypot(oldVisX - lb.x, oldVisZ - lb.z);
+      if (prevPhase === snap.ph && snap.ph === 'rally' && prevHitTeam === lb.lastHitTeam && ballJump < 3.6) {
+        lb.renderOffX = oldVisX - lb.x;
+        lb.renderOffY = clamp(oldVisY - lb.y, -1.2, 1.2);
+        lb.renderOffZ = oldVisZ - lb.z;
+      } else {
+        lb.renderOffX = 0;
+        lb.renderOffY = 0;
+        lb.renderOffZ = 0;
+      }
     }
 
     if (Array.isArray(snap.p)) {
@@ -2174,38 +2316,81 @@
         if (!sp || !lp) continue;
 
         if (Array.isArray(sp)) {
+          var prevVisX = lp.x + (lp.renderOffX || 0);
+          var prevVisZ = lp.z + (lp.renderOffZ || 0);
           var sx = sp[0];
           var sz = sp[1];
 
-          if (i === localSlot && lp.isHuman && localState.phase === 'rally') {
-            var err = Math.hypot(sx - lp.x, sz - lp.z);
-            if (err > 1.2) {
-              lp.x = sx;
-              lp.z = sz;
-            } else {
-              lp.x += (sx - lp.x) * 0.35;
-              lp.z += (sz - lp.z) * 0.35;
+          if (i === localSlot && lp.isHuman && (localState.phase === 'rally' || localState.phase === 'serve_ready' || localState.phase === 'serve_toss')) {
+            // Client-side reconciliation: start from Host authoritative pos & replay unacknowledged local inputs
+            var recX = sx;
+            var recZ = sz;
+            if (pendingInputs && pendingInputs.length > 0 && sp[9] !== 'knockback') {
+              var stats = Data.CHARACTERS[lp.character].stats;
+              var maxSpd = (6.2 + stats.speed * 0.34) * 1.11;
+              var stMult = sp[9] === 'boost' ? 1.42 : ((sp[9] === 'zap' || sp[9] === 'charm') ? 0.56 : 1.0);
+              for (var pi = 0; pi < pendingInputs.length; pi++) {
+                var pIn = pendingInputs[pi];
+                var dtStep = clamp(pIn.dt || FIXED_DT, 0.004, 0.05);
+                var holdMult = pIn.holding ? 0.46 : 1.0;
+                recX = clamp(recX + pIn.sx * maxSpd * stMult * holdMult * dtStep, -DIMS.boundX, DIMS.boundX);
+                recZ = lp.team === 0
+                  ? clamp(recZ + pIn.sy * maxSpd * stMult * holdMult * dtStep, 0.65, DIMS.boundZ)
+                  : clamp(recZ + pIn.sy * maxSpd * stMult * holdMult * dtStep, -DIMS.boundZ, -0.65);
+              }
+            }
+
+            var err = Math.hypot(recX - lp.x, recZ - lp.z);
+            if (prevPhase !== localState.phase || sp[9] === 'knockback' || err > 2.6) {
+              lp.x = recX;
+              lp.z = recZ;
+              lp.renderOffX = 0;
+              lp.renderOffZ = 0;
+            } else if (err > 0.14) {
+              var prevLx = lp.x;
+              var prevLz = lp.z;
+              lp.x += (recX - lp.x) * 0.32;
+              lp.z += (recZ - lp.z) * 0.32;
+              lp.renderOffX = clamp((prevLx - lp.x) + (lp.renderOffX || 0) * 0.5, -1.2, 1.2);
+              lp.renderOffZ = clamp((prevLz - lp.z) + (lp.renderOffZ || 0) * 0.5, -1.2, 1.2);
             }
           } else {
+            var jumpDist = Math.hypot(sx - prevVisX, sz - prevVisZ);
+            if (prevPhase === localState.phase && jumpDist < 3.5) {
+              lp.vx = clamp((sx - lp.x) / 0.035, -14, 14);
+              lp.vz = clamp((sz - lp.z) / 0.035, -14, 14);
+              lp.renderOffX = prevVisX - sx;
+              lp.renderOffZ = prevVisZ - sz;
+            } else {
+              lp.vx = 0;
+              lp.vz = 0;
+              lp.renderOffX = 0;
+              lp.renderOffZ = 0;
+            }
             lp.x = sx;
             lp.z = sz;
           }
 
           lp.facing = sp[2];
-          lp.charge = sp[3];
-          lp.swingT = sp[4];
-          lp.swingType = sp[5];
-          lp.diveT = sp[6];
-          lp.anim = sp[7];
+          var keepLocalAction = (i === localSlot && lp.isHuman && localState.phase === 'rally' && pendingInputs && pendingInputs.length > 0);
+          if (!keepLocalAction || sp[4] > lp.swingT) {
+            lp.swingT = sp[4];
+            lp.swingType = sp[5];
+          }
+          if (!keepLocalAction || sp[6] > lp.diveT) {
+            lp.diveT = sp[6];
+          }
+          if (!keepLocalAction || !lp.holdingShot) {
+            lp.charge = sp[3];
+            lp.holdingShot = sp.length >= 12 ? Boolean(sp[11]) : (lp.charge > 0);
+          }
+          if (!keepLocalAction) {
+            lp.anim = sp[7];
+          }
           if (sp.length >= 11) {
             lp.power = sp[8];
             lp.status = sp[9] || null;
             lp.statusT = sp[10] || 0;
-          }
-          if (sp.length >= 12) {
-            lp.holdingShot = Boolean(sp[11]);
-          } else {
-            lp.holdingShot = lp.charge > 0;
           }
         } else {
           if (typeof sp.c === 'number') lp.charge = sp.c;
